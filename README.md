@@ -2,7 +2,17 @@
 
 **Haq: Voice-First Wage Grievance Assistant** is a solo Scaler × Wispr Flow HackOS Round 2 prototype for the livelihoods and small business theme. A worker describes unpaid wages in Hindi or Hinglish, checks the recorded facts, corrects them by voice or text, and downloads a worker-checked account.
 
-## Run locally
+## Start with Docker
+
+From a clean checkout, run this single command with Docker and the Compose plugin installed:
+
+```sh
+docker compose up --build
+```
+
+Open [Haq on localhost](http://localhost:8080). The first build downloads the public base images and locked npm dependencies. It serves the compiled app on port 8080 and needs no secret keys or environment file. The microphone and Hindi playback use the browser on the device opening that URL. Stop the app with Ctrl+C and remove the local stack with `docker compose down`.
+
+## Run locally with Node
 
 Use the Node version in `.nvmrc` (22.19.0) and npm. From the repository root:
 
@@ -63,4 +73,4 @@ The parser supports a bounded set of expressions. Review worker-entered wording 
 - [Six-slide PDF pitch deck](submission/haq-pitch.pdf)
 - [2:40 recording script and submission checks](submission/demo.md)
 
-Headless Chromium checks exercised consent, both typed journeys, the downloaded file, reset and refresh, and a 320 px viewport. A real-device speech run, recording, YouTube publication, signed-out public repository verification and the signed-in organizer checks remain before submission. Confirm the full deck instructions, deadline/timezone and Wispr Flow participation evidence there. Haq’s runtime has no Wispr dependency.
+Headless Chromium checks exercised consent, both typed journeys, the downloaded file, reset and refresh, and a 320 px viewport. A real-device speech run, recording, YouTube publication, signed-out public repository verification and the signed-in organizer checks remain before submission. Read the full build instructions before the single submission. Confirm the exact cutoff and any Wispr Flow participation evidence there. Keep the required GitHub repo public, the video public or unlisted, and any submitted live link working through 2 December 2026. Haq’s runtime has no Wispr dependency.

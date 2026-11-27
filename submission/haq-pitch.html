@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Haq: Voice-First Wage Grievance Assistant</title>
+<style>
+@page {size: 960px 540px; margin: 0;}
+* {box-sizing: border-box;}
+:root {--paper:#faf7f0;--ink:#202b29;--teal:#155c50;--light:#dce8df;--rule:#afbfb5;}
+html,body {margin:0;font-family:Ubuntu,"DejaVu Sans",sans-serif;color:var(--ink);background:var(--paper);-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+section {width:960px;height:540px;padding:32px 56px 36px;position:relative;break-after: page;overflow:hidden;background:var(--paper);}
+section:last-child {break-after:auto;}
+header {height:48px;display:flex;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--rule);color:var(--teal);font-size:17px;}
+header b {font-size:22px;line-height:1;}
+.cover {background:var(--teal);color:var(--paper);}
+.cover header {color:var(--paper);border-color:#72958d;}
+h1,h2,h3,p,blockquote,dl,dt,dd {margin:0;}
+h1,h2,blockquote {font-family:"Liberation Serif",Georgia,serif;font-weight:normal;}
+h1 {font-size:111px;line-height:1;}
+h2 {font-size:49px;line-height:1.1;margin:24px 0 26px;letter-spacing:-.025em;}
+h3 {font-size:24px;font-weight:500;line-height:1.23;}
+p {font-size:21px;line-height:1.38;}
+a {color:var(--teal);text-underline-offset:.16em;}
+.cover hgroup {margin:42px 0 48px;}
+.cover hgroup p {font-size:31px;margin-top:6px;}
+.cover blockquote {font-size:36px;line-height:1.15;letter-spacing:-.01em;max-width:700px;}
+.cover footer {position:absolute;bottom:28px;left:56px;right:56px;display:flex;justify-content:space-between;font-size:16px;color:#dce8df;}
+.cols {display:grid;grid-template-columns:1fr 1fr;gap:47px;}
+.note {color:#465852;font-size:17px;}
+.quote {border-left:5px solid var(--teal);padding:6px 0 8px 24px;}
+.quote blockquote {font-size:31px;line-height:1.22;}
+.quote .note {margin-top:14px;}
+.pair {padding:11px 0;border-top:1px solid var(--rule);}
+.pair p {margin-top:4px;}
+.workflow {display:grid;grid-template-columns:1fr 1fr;gap:20px 40px;}
+.workflow div {padding:12px 0 0;border-top:2px solid var(--teal);}
+.workflow p {font-size:20px;margin-top:6px;line-height:1.37;}
+.paper {background:white;padding:22px 26px;border:1px solid var(--rule);}
+.paper h3 {margin-bottom:14px;}
+.row {display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding:10px 0;gap:12px;}
+.row dt {font-size:16px;}
+.row dd {font-size:19px;font-weight:500;text-align:right;}
+.row.changed dd {color:var(--teal);}
+.loud {font-size:45px;line-height:1.08;margin:8px 0 12px;color:var(--teal);}
+.smallbody {font-size:20px;}
+.stacked {display:grid;gap:18px;align-content:start;}
+.source {font-size:15px;line-height:1.4;margin-top:14px;}
+.bar {height:2px;background:var(--teal);margin:20px 0;}
+.screening {display:grid;grid-template-columns:185px auto;gap:0 20px;}
+.screening h3,.screening p {padding:10px 0;border-top:1px solid var(--rule);}
+.screening h3 {font-size:22px;color:var(--teal);}
+.screening p {font-size:20px;}
+.endline {position:absolute;bottom:28px;left:56px;right:56px;font-size:16px;}
+</style>
+<section class="cover">
+<header><b>Haq</b><span>Scaler × Wispr Flow HackOS · Round 2</span></header>
+<hgroup><h1>Haq</h1><p>Voice-First Wage Grievance Assistant</p></hgroup>
+<blockquote>A worker can describe unpaid wages in Hindi or Hinglish and leave with a written account they have checked.</blockquote>
+<footer><span>Livelihoods and small business</span><span>Solo prototype · November 2026</span></footer>
+</section>
+<section>
+<header><b>Haq</b><span>The worker’s starting point</span></header>
+<h2>What goes in the grievance?</h2>
+<div class="cols">
+<div><div class="quote"><blockquote>“Meri company ne do mahine se salary nahi di.”</blockquote><p class="note">Illustrative worker account</p></div><p class="smallbody" style="margin-top:32px">Haq is for Hindi and Hinglish speakers in shops and small establishments. A worker can explain what happened but may need help deciding which facts and records belong in a grievance.</p></div>
+<div><div class="pair"><h3>What the worker supplied</h3><p>Unpaid salary and a duration of two months.</p></div><div class="pair"><h3>What Haq still needs to ask</h3><p>Workplace location, work arrangement, agreed pay and unit, payday and available records.</p></div></div></div>
+</section>
+<section>
+<header><b>Haq</b><span>One conversation on a phone</span></header>
+<h2>From first account to a file</h2>
+<div class="workflow">
+<div><h3>Start</h3><p>Choose voice or typing. Before the microphone opens, review how the browser may send audio to its speech service.</p></div>
+<div><h3>Conversation</h3><p>Answer one missing detail at a time. “Pata nahi” records an unknown. The worker can stop or switch to typing.</p></div>
+<div><h3>Review Facts</h3><p>Hear the account, correct a detail aloud and confirm the revised version.</p></div>
+<div><h3>Guidance</h3><p>Download the checked text file, see records to keep and choose whether to share it.</p></div>
+</div></section>
+<section>
+<header><b>Haq</b><span>Fictional Delhi shop worker</span></header>
+<h2>One correction changes the record</h2>
+<div class="cols">
+<div><blockquote class="loud">“Do nahi,<br>teen mahine.”</blockquote><p class="smallbody">Haq updates the unpaid period and reads the revised account. The worker says, “Haan, sab sahi hai,” to unlock the download.</p></div>
+<div class="paper"><h3>Revised account</h3><dl><div class="row changed"><dt>Unpaid period</dt><dd>3 months</dd></div><div class="row"><dt>Agreed pay</dt><dd>₹15,000/month</dd></div><div class="row"><dt>Agreed payday</dt><dd>7th of each month</dd></div><div class="row"><dt>Total claimed</dt><dd>Not stated</dd></div></dl></div>
+</div></section>
+<section>
+<header><b>Haq</b><span>How guidance is chosen</span></header>
+<h2>Where can this worker ask for help?</h2>
+<div class="cols">
+<div><h3>New Delhi · shop employee</h3><div class="bar"></div><p class="smallbody">For this reviewed case, the worker can ask the Delhi Labour Department’s Shramik Helpline about unpaid wages.</p><blockquote class="loud" style="margin-top:20px;">155214</blockquote><p class="source"><a href="https://labour.delhi.gov.in/labour/whom-contact-help-or-grievance-redressal-hq">Delhi Labour Department · grievance contacts</a><br>Official source reviewed 26 November 2026</p></div>
+<div><h3>Bengaluru · startup employee</h3><div class="bar"></div><p class="smallbody">The same intake captures one month of unpaid salary and an unknown payday. Haq explains that it has no reviewed contact for this case.</p><p class="smallbody" style="margin-top:20px;">The worker still gets the checked summary and a reminder to preserve their offer letter and payslip.</p></div>
+</div></section>
+<section>
+<header><b>Haq</b><span>Dependencies and launch plan</span></header>
+<h2>Start with Delhi shop workers</h2>
+<div class="screening">
+<h3>What it needs</h3><p>Docker runs the app. Voice needs a compatible browser, mic permission, Hindi playback and often internet access. Guidance needs a current official source.</p>
+<h3>First pilot</h3><p>Invite five Delhi shop workers to try a fictional wage case on their phones. Can each person correct a fact, confirm it and open the file?</p>
+<h3>Release decision</h3><p>Aim for four of five to finish unaided. Check every amount and period against the worker’s account. Fix discrepancies before sharing the link more widely.</p>
+</div><p class="endline"><a href="https://github.com/Akuma-01/Haq">Project repository · github.com/Akuma-01/Haq</a></p>
+</section></html>

@@ -15,4 +15,13 @@ For the second case, speak “Main Bengaluru, Karnataka mein ek private startup 
 
 **Recording check.** Reopen the downloaded file and compare it with the on-screen facts. Watch the final cut through with sound and captions, time it below three minutes, and check the public or unlisted YouTube URL while signed out. If an alternate device dictation route was used, name the actual service and show how it entered text. Label any shortened pauses in the intake segment. Keep the correction, confirmation and download visible in sequence.
 
-**Before submitting.** Check the signed-in Round 2 form for the exact PDF requirements, the deadline and timezone, any Docker template, live-link availability rules and Wispr Flow build-process or evidence requirements. The participant dashboard reported 30 November 2026 while the public event page has also shown 29 November. Use the signed-in instructions to settle these points. [Participant dashboard](https://hackos.scaler.com/wispr/dashboard.html) · [Event schedule](https://hackos.scaler.com/wispr/)
+## One-time submission
+
+Select **An extension of my Round 1 idea**, enter **Haq** as the project name, choose **Livelihoods and small business**, and enter the state where the participant is based. The worker locations in the demo are fictional.
+
+1. Verify the public GitHub URL while signed out. Clone it and run `docker compose up --build`. Open the app on localhost:8080 and download a checked summary.
+2. Open the public or unlisted YouTube URL while signed out. Confirm the running time is at most 3:00 and the spoken correction and resulting file are visible.
+3. Attach `submission/haq-pitch.pdf` (maximum 10 MB). Check that its selectable text covers the problem, users, dependencies and launch plan.
+4. Include a live URL only if the HTTPS app works for a signed-out visitor. Keep the repo, video and any submitted deployment accessible through **2 December 2026**.
+
+Read the full build requirements, including any Wispr Flow build-process rules. Confirm the exact cutoff and timezone on the signed-in dashboard. Submit once after all checks pass and retain the receipt. [Participant dashboard](https://hackos.scaler.com/wispr/dashboard.html)
