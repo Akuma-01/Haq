@@ -96,3 +96,16 @@ it('times out a silent attempt', () => {
   Recognition.current.onend()
   expect(events.error).toHaveBeenCalled()
 })
+
+it('reports completed playback only after an uninterrupted utterance ends', () => {
+  const playbackEnded = vi.fn()
+  const controller = new SpeechController({ ...events, playbackEnded })
+  controller.speak('पहला')
+  const interrupted = synth.speak.mock.calls[0][0]
+  controller.cancel()
+  interrupted.onend()
+  expect(playbackEnded).not.toHaveBeenCalled()
+  controller.speak('दूसरा')
+  synth.speak.mock.calls[1][0].onend()
+  expect(playbackEnded).toHaveBeenCalledOnce()
+})

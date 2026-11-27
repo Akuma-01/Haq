@@ -38,7 +38,7 @@ Tap once per spoken answer. Stop cancels recording or playback. A failed recogni
 
 ### Check the actual recording device
 
-Open **`/speech-check.html`** beside the running app (use the same base path if deployed in a subdirectory). The probe asks for consent and walks a real speaker through two rounds of eight fictional utterances. Score each final transcript, listen to the corrected account and interrupt playback with Stop. Copy the device, OS, browser version, voice and results before clearing the page.
+Open **`/speech-check.html`** beside the running app (use the same base path if deployed in a subdirectory). The probe uses the same microphone controller, Hindi voice selection and fact readback as the app. It asks for consent and walks a real speaker through two rounds of eight fictional utterances. Score each final transcript, listen to the corrected account and interrupt playback with Stop. Copy the device, OS, browser version, voice and results before clearing the page.
 
 The demo threshold is 7 of 8 first-try meanings per round, the critical turns intelligible within one retry, and successful readback and Stop checks. If native recognition misses the threshold, try an alternate device, then assess real keyboard dictation in the answer box. **Real-device Hindi recognition and playback are pending.** This development environment had no microphone. Device dictation must be identified explicitly in the demo if it is used.
 

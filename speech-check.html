@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Haq · Speech check</title>
+  <style>
+    :root { color-scheme: light; font: 100%/1.55 system-ui, sans-serif; background: #faf7f0; color: #202b29; }
+    body { max-width: 42rem; margin: auto; padding: 1.25rem; }
+    h1, h2 { line-height: 1.3; }
+    section { margin-block: 1.5rem; }
+    p { margin-block: .65rem; }
+    .panel { border-block: 1px solid #bbc6bd; padding-block: 1rem; }
+    button, input[type=text] { min-height: 3rem; border: 1px solid #667d72; border-radius: .5rem; font: inherit; padding: .45rem .85rem; background: white; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #76500e; outline-offset: 2px; }
+    button.primary { background: #155c50; color: white; }
+    #stop { color: #993b32; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
+    a { color: #155c50; }
+    .check { display: block; padding-block: .5rem; cursor: pointer; }
+    .check input { height: 1.2rem; width: 1.2rem; vertical-align: middle; }
+    #line { font-size: 1.3rem; }
+    #heard, #summary { overflow-wrap: anywhere; white-space: pre-wrap; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <a href="./">हक़ · Back to Haq</a>
+  <h1>Hindi / Hinglish speech check</h1>
+  <p>Use the demo phone or laptop and the fictional lines below. Speak naturally. Mark a line correct only when the meaning and numbers survive. Run all eight lines twice.</p>
+  <section aria-label="Device details">
+    <label>Device and operating system <input type="text" id="device" placeholder="e.g. Pixel 7, Android 15" autocomplete="off"></label>
+    <p id="capability"></p>
+  </section>
+  <section class="panel" aria-label="Voice permission">
+    <p>The browser may send speech to an external service for recognition. Haq keeps the transcript in this tab and does not save audio. Refreshing or clearing the check removes your results.</p>
+    <label class="check"><input type="checkbox" id="consent"> I agree to use this browser’s microphone and speech service.</label>
+  </section>
+  <section id="trial">
+    <p id="position"></p>
+    <h2 id="prompt" lang="hi" tabindex="-1"></h2>
+    <p>Say this sample aloud</p>
+    <p id="line" lang="hi"></p>
+    <div class="actions">
+      <button id="listen" class="primary" type="button">Speak</button>
+      <button id="play" type="button">Hear Hindi prompt</button>
+      <button id="stop" disabled type="button">Stop</button>
+    </div>
+    <p id="state" role="status">Mic off.</p>
+    <p><strong>Heard</strong> <span id="heard" lang="hi">—</span></p>
+    <div class="actions">
+      <button id="correct" type="button" disabled>Meaning correct</button>
+      <button id="miss" type="button" disabled>Meaning missed</button>
+    </div>
+  </section>
+  <section aria-labelledby="sound-heading" class="panel">
+    <h2 id="sound-heading">Readback and Stop check</h2>
+    <p>Play the corrected three-month account. Stop it midway. Play it again, listen to the end and check that the mic stays off.</p>
+    <div class="actions">
+      <button id="readback" type="button">Hear corrected account</button>
+      <button id="stopReadback" type="button" disabled>Stop playback</button>
+    </div>
+    <p id="voice" role="status"></p>
+    <label class="check"><input type="checkbox" id="audible"> I heard three months, ₹15,000 per month and the seventh clearly.</label>
+    <label class="check"><input type="checkbox" id="stopped"> Stop silenced playback and the mic stayed off.</label>
+  </section>
+  <section>
+    <h2>Results</h2>
+    <p id="summary" aria-live="polite"></p>
+    <button type="button" id="clear">Clear check and start again</button>
+  </section>
+  <script type="module" src="/src/speech-check/main.ts"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ export const audioLabels: Record<AudioState, string> = {
 }
 export type SpeechEvents = {
   state: (s: AudioState) => void
+  playbackEnded?: () => void
   partial: (text: string) => void
   final: (text: string) => void
   error: (message: string, type: 'input' | 'output') => void
@@ -19,6 +20,13 @@ function recognitionClass() {
 }
 export function canListen() {
   return !!recognitionClass() && window.isSecureContext
+}
+export function hindiVoice() {
+  return (
+    window.speechSynthesis
+      ?.getVoices()
+      .find((v) => /^hi(?:[-_]|$)/i.test(v.lang)) ?? null
+  )
 }
 export class SpeechController {
   private recognition: SpeechRecognition | null = null
@@ -138,8 +146,7 @@ export class SpeechController {
     this.utterance = u
     u.lang = 'hi-IN'
     u.rate = 0.94
-    u.voice =
-      synth.getVoices().find((v) => /^hi(?:[-_]|$)/i.test(v.lang)) ?? null
+    u.voice = hindiVoice()
     const done = (failed: boolean) => {
       if (this.utterance !== u) return
       clearTimeout(this.timer)
@@ -151,7 +158,11 @@ export class SpeechController {
           'output',
         )
     }
-    u.onend = () => done(false)
+    u.onend = () => {
+      if (this.utterance !== u) return
+      done(false)
+      this.events.playbackEnded?.()
+    }
     u.onerror = () => done(true)
     this.events.state('speaking')
     this.timer = setTimeout(() => {
