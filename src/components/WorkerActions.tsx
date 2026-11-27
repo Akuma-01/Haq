@@ -11,6 +11,11 @@ import {
   Volume2,
 } from 'lucide-react'
 import type { CaseData } from '../core/case'
+import {
+  asksForCoaching,
+  coachReply,
+  type CoachTurn,
+} from '../flows/unpaidWages/followUp'
 import { gap } from '../core/export'
 import {
   choicePrompt,
@@ -43,9 +48,12 @@ export function WorkerActions({
   paused,
   requestConsent,
 }: Props) {
-  const [choice, setChoice] = useState<WorkerChoice | null>(null)
+  const [choice, setChoice] = useState<WorkerChoice | 'coach' | null>(null)
   const [draft, setDraft] = useState(() => workerWords(data, 'employer'))
   const [notice, setNotice] = useState('')
+  const [turns, setTurns] = useState<CoachTurn[]>([])
+  const [question, setQuestion] = useState('')
+  const last = turns.at(-1)
   const box = useRef<HTMLTextAreaElement>(null)
   const source = guidanceFor(data)
   const callWords = workerWords(data, 'help')
@@ -56,18 +64,47 @@ export function WorkerActions({
         ? source
           ? source.action + ' आप ऐसे पूछ सकते हैं। ' + callWords
           : gap
-        : choicePrompt
+        : choice === 'coach' && last
+          ? last.reply
+          : choicePrompt
   const currentWords = useRef(words)
   useEffect(() => {
     currentWords.current = words
   }, [words])
   useEffect(() => {
     if (sound && !paused) speech.speak(currentWords.current)
-  }, [choice, sound, paused, speech])
+  }, [choice, choice === 'coach' ? last : null, sound, paused, speech])
   function select(next: WorkerChoice | null) {
     speech.cancel()
     setNotice('')
     setChoice(next)
+  }
+  function followUp(input: string) {
+    speech.cancel()
+    setNotice('')
+    setQuestion('')
+    const action = spokenChoice(input)
+    if (
+      !asksForCoaching(input) &&
+      action &&
+      /चाहिए|चुन|चाहता|चाहती|माँगनी|मांगनी|chahiye|maangni|i want/i.test(input)
+    ) {
+      select(action)
+      return
+    }
+    setTurns((items) => [
+      ...items,
+      coachReply(data, items.at(-1), input, !!source),
+    ])
+    setChoice('coach')
+  }
+  function openCoach() {
+    if (!last) followUp('')
+    else {
+      speech.cancel()
+      setNotice('')
+      setChoice('coach')
+    }
   }
   function listen() {
     if (!consent) {
@@ -79,6 +116,10 @@ export function WorkerActions({
       if (choice === 'employer') {
         setDraft(text)
         if (sound) speech.speak(text)
+        return
+      }
+      if (choice === 'coach' || asksForCoaching(text)) {
+        followUp(text)
         return
       }
       const next = spokenChoice(text)
@@ -112,6 +153,80 @@ export function WorkerActions({
             मुझे बाहर से मदद चाहिए
           </button>
         </div>
+      )}
+      {choice !== 'coach' && (
+        <button className="secondary" onClick={openCoach}>
+          <ListChecks />
+          हक़ से आगे पूछें · कौन सा रिकॉर्ड देखूँ?
+        </button>
+      )}
+      {choice === 'coach' && last && (
+        <section className="outcome">
+          <h2>
+            <MessageSquare />
+            हक़ से आगे पूछें
+          </h2>
+          {turns.length > 1 && (
+            <details>
+              <summary>पिछली बातचीत</summary>
+              {turns.slice(0, -1).map((turn, i) => (
+                <div className="heard" key={i}>
+                  {turn.question && <p>आप · {turn.question}</p>}
+                  <p>हक़ · {turn.reply}</p>
+                </div>
+              ))}
+            </details>
+          )}
+          {last.question && (
+            <p className="heard">आपने पूछा · {last.question}</p>
+          )}
+          <p aria-live="polite">{last.reply}</p>
+          <div className="action-group">
+            {(last.topic
+              ? ['हाँ', 'नहीं', 'दूसरा सुझाव', 'अब क्या करूँ?']
+              : ['कौन सा रिकॉर्ड देखूँ?']
+            ).map((label) => (
+              <button
+                key={label}
+                className="secondary"
+                onClick={() => followUp(label)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (question.trim()) followUp(question.trim())
+            }}
+          >
+            <label htmlFor="follow-up">अपना सवाल या जवाब लिखें</label>
+            <textarea
+              id="follow-up"
+              rows={2}
+              maxLength={1000}
+              value={question}
+              onChange={(e) => {
+                speech.cancel()
+                setQuestion(e.target.value)
+              }}
+            />
+            <button className="secondary" disabled={!question.trim()}>
+              हक़ से पूछें
+            </button>
+          </form>
+          {!last.topic && (
+            <div className="action-group">
+              <button className="link" onClick={() => select('employer')}>
+                वेतन के लिए संदेश तैयार करें
+              </button>
+              <button className="link" onClick={() => select('help')}>
+                बाहरी मदद देखें
+              </button>
+            </div>
+          )}
+        </section>
       )}
       {choice === 'employer' && (
         <section className="outcome">
@@ -176,7 +291,11 @@ export function WorkerActions({
             {choice !== 'help' && (
               <button className="secondary" onClick={listen}>
                 <Mic />
-                {choice ? 'पूरा नया संदेश बोलें' : 'विकल्प बोलें'}
+                {choice === 'coach'
+                  ? 'सवाल या जवाब बोलें'
+                  : choice
+                    ? 'पूरा नया संदेश बोलें'
+                    : 'विकल्प बोलें'}
               </button>
             )}
             <button

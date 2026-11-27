@@ -11,6 +11,8 @@
 | 1:56–2:24 | Choose the employer request by voice. Let Haq read the message, then show the editor and copy it. | Worker — “मुझे अपनी तनख़्वाह माँगनी है।” Show three months and ₹15,000 per month in the request. |
 | 2:24–2:40 | Show the second choice, the Delhi call opening and the helpline button. Download and open the checked file. Close on the repository URL. | Narrator — “I can ask for payment in my own words, or ask the helpline what records to bring. I choose who hears my story.” |
 
+For an evidence-focused ending, ask “कौन सा रिकॉर्ड देखूँ?” after confirmation. Answer “हाँ” to the chat question, listen for what to preserve, then ask “अब क्या करूँ?” and show the available action. Use this in place of the call walkthrough to stay within three minutes.
+
 For the second case, speak “Main Bengaluru, Karnataka mein ek private startup ki salaried employee hoon. Ek mahine ki salary nahi mili. Meri salary bayalees hazaar rupaye mahina hai.” Answer “Pata nahi” for the payday and “Offer letter aur payslip hain” for records. Confirm the review.
 
 **Recording check.** Reopen the downloaded file and compare it with the on-screen facts. Watch the final cut through with sound and captions, time it below three minutes, and check the public or unlisted YouTube URL while signed out. If an alternate device dictation route was used, name the actual service and show how it entered text. Label any shortened pauses in the intake segment. Keep the correction, confirmation and download visible in sequence.

@@ -2,7 +2,7 @@ import type { CaseData } from '../../core/case'
 import { displayValue } from './questions'
 
 export const choicePrompt =
-  'अब आप क्या करना चाहेंगे? कहें “तनख़्वाह माँगनी है” या “बाहर से मदद चाहिए।”'
+  'अब आप क्या करना चाहेंगे? कहें “तनख़्वाह माँगनी है” या “बाहर से मदद चाहिए।” आप “कौन सा रिकॉर्ड देखूँ?” भी पूछ सकते हैं।'
 export type WorkerChoice = 'employer' | 'help'
 
 export function spokenChoice(text: string): WorkerChoice | null {

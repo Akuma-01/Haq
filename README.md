@@ -38,6 +38,8 @@ The production build is static in `dist/`. Serve from localhost or HTTPS for mic
 
 After confirmation, say “मुझे अपनी तनख़्वाह माँगनी है” or choose the matching button. Haq reads the payment request in voice mode. Edit the message, dictate a complete replacement, or copy it. Sending it is the worker’s decision. “मुझे बाहर से मदद चाहिए” opens call preparation with a dial link for supported cases. The summary remains downloadable from either path. Editing case facts returns to review and generates a fresh request after confirmation.
 
+Ask **“कौन सा रिकॉर्ड देखूँ?”** to continue the conversation by voice or text. Haq can help a worker preserve a pay message, match attendance to dates, check a payslip or start a dated note when records are missing. Answer yes or no, ask about a different record, or say **“अब क्या करूँ?”** to return to practical next steps. These follow-ups use local rules and leave the confirmed account intact.
+
 A short answer like “pandrah” needs a full amount. Workers can mark any required field unknown. Only a worker-stated total is included as a claim. Reopening Review or editing facts requires confirmation again.
 
 ![Haq’s fictional Delhi fact review after the worker corrected the unpaid period to three months](submission/images/review-facts.png)
