@@ -40,6 +40,8 @@ After confirmation, say “मुझे अपनी तनख़्वाह �
 
 Ask **“कौन सा रिकॉर्ड देखूँ?”** to continue the conversation by voice or text. Haq can help a worker preserve a pay message, match attendance to dates, check a payslip or start a dated note when records are missing. Answer yes or no, ask about a different record, or say **“अब क्या करूँ?”** to return to practical next steps. These follow-ups use local rules and leave the confirmed account intact.
 
+Open **मेरा अगला कदम सहेजें** to add a personal plan to the text file. Choose the action and any record-keeping tips from your follow-up conversation. Check the exact message you want included. Editing the message requires selecting the new wording again. The regular summary download is available separately.
+
 A short answer like “pandrah” needs a full amount. Workers can mark any required field unknown. Only a worker-stated total is included as a claim. Reopening Review or editing facts requires confirmation again.
 
 ![Haq’s fictional Delhi fact review after the worker corrected the unpaid period to three months](submission/images/review-facts.png)

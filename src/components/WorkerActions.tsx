@@ -13,9 +13,11 @@ import {
 import type { CaseData } from '../core/case'
 import {
   asksForCoaching,
+  discussedSuggestions,
   coachReply,
   type CoachTurn,
 } from '../flows/unpaidWages/followUp'
+import { SavePlan } from './SavePlan'
 import { gap } from '../core/export'
 import {
   choicePrompt,
@@ -87,7 +89,9 @@ export function WorkerActions({
     if (
       !asksForCoaching(input) &&
       action &&
-      /चाहिए|चुन|चाहता|चाहती|माँगनी|मांगनी|chahiye|maangni|i want/i.test(input)
+      /चाहिए|चुन|चाहता|चाहती|माँगनी|मांगनी|पूछूँगा|पूछूँगी|chahiye|maangni|i want/i.test(
+        input,
+      )
     ) {
       select(action)
       return
@@ -342,6 +346,12 @@ export function WorkerActions({
           ))}
         </ul>
       </section>
+      <SavePlan
+        data={data}
+        draft={draft}
+        source={source}
+        suggestions={discussedSuggestions(turns)}
+      />
     </>
   )
 }

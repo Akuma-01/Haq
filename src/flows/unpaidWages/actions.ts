@@ -10,7 +10,7 @@ export function spokenChoice(text: string): WorkerChoice | null {
   if (/नहीं|नही|nahi|nhi|\bnot\b|don't/.test(s)) return null
   const help = /मदद|सहायता|हेल्प|helpline|help|madad|बाहर|bahar/.test(s)
   const employer =
-    /माँग|मांग|मालिक|नियोक्ता|संदेश|मैसेज|employer|message|maang|mangni|maalik/.test(
+    /माँग|मांग|मालिक|नियोक्ता|संदेश|मैसेज|employer|message|maang|mangni|maalik|भुगतान की तारीख़? पूछ|payment (?:ki )?date (?:pooch|puch)/.test(
       s,
     )
   if (help === employer) return null

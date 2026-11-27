@@ -172,3 +172,30 @@ test('routes an explicit spoken choice and asks again on conflicting or negated 
   expect(spokenChoice('मदद नहीं चाहिए')).toBeNull()
   expect(spokenChoice('employer or help')).toBeNull()
 })
+
+test('exports only opted-in additions and keeps suggested records separate from possessions', () => {
+  const confirmed = answer(atReview(), 'हाँ')
+  const selected = 'अगर उपलब्ध हो तो पिछली वेतन पर्ची देखें।'
+  const draft = 'नमस्ते।\nकृपया भुगतान की तारीख़ बताइए।'
+  const file = summaryText(confirmed, today, {
+    action: 'employer',
+    suggestions: [selected],
+    message: draft,
+  })
+  expect(file).toContain('मेरा अगला कदम: भुगतान की तारीख़ पूछना।')
+  expect(file).toContain('मेरा चुना हुआ संदेश\n' + draft)
+  expect(file).toContain('मुझे ढूँढना या सँभालना है\n• ' + selected)
+  expect(file.split('मुझे ढूँढना')[0]).not.toContain(selected)
+  expect(file).not.toContain('155214')
+  const help = summaryText(confirmed, today, {
+    action: 'help',
+    suggestions: [],
+  })
+  expect(help).toContain('155214')
+  expect(help).not.toContain('मेरा चुना हुआ संदेश')
+  expect(() =>
+    summaryText(atReview(), today, { message: draft, suggestions: [] }),
+  ).toThrow()
+  expect(() => summaryText(confirmed, today, { suggestions: [] })).toThrow()
+  expect(spokenChoice('पहले मैं भुगतान की तारीख़ पूछूँगा')).toBe('employer')
+})

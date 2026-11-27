@@ -41,6 +41,13 @@ const topics = {
   },
 }
 type Topic = keyof typeof topics
+export function discussedSuggestions(turns: CoachTurn[]): string[] {
+  const tips = new Set<string>()
+  for (const turn of turns) {
+    if (turn.topic) tips.add(topics[turn.topic].keep)
+  }
+  return [...tips]
+}
 const topicKeys = Object.keys(topics) as Topic[]
 export type CoachTurn = {
   question: string

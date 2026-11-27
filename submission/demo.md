@@ -9,7 +9,9 @@
 | 0:40–1:10 | Give the pay rate with its unit. Supply payday and records as requested. Let at least one complete question and answer play at normal speed. | “Pandrah hazaar rupaye mahine ke.” “Har mahine ki saat tareekh.” “Attendance ki photo aur maalik ke WhatsApp messages.” |
 | 1:10–1:56 | Review Facts. Listen for **two months**. Tap to speak, correct the duration, hear the revised facts and confirm aloud. Keep this sequence continuous. | “Do nahi, teen mahine.” After Haq finishes reading the revision: “Haan, sab sahi hai.” |
 | 1:56–2:24 | Choose the employer request by voice. Let Haq read the message, then show the editor and copy it. | Worker — “मुझे अपनी तनख़्वाह माँगनी है।” Show three months and ₹15,000 per month in the request. |
-| 2:24–2:40 | Show the second choice, the Delhi call opening and the helpline button. Download and open the checked file. Close on the repository URL. | Narrator — “I can ask for payment in my own words, or ask the helpline what records to bring. I choose who hears my story.” |
+| 2:24–2:40 | Open **मेरा अगला कदम सहेजें**, choose the payment-date request and approve the exact message. Download and open the file on that chosen step. Close on the repository URL. | Narrator — “This is what I’ve decided to ask. The message and the checked facts are mine to keep.” |
+
+For an unscripted rehearsal, give a real speaker only the fictional situation and ask them to leave with a useful next step. Record where they needed help or had to repeat themselves.
 
 For an evidence-focused ending, ask “कौन सा रिकॉर्ड देखूँ?” after confirmation. Answer “हाँ” to the chat question, listen for what to preserve, then ask “अब क्या करूँ?” and show the available action. Use this in place of the call walkthrough to stay within three minutes.
 
