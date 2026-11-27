@@ -1,6 +1,6 @@
 # Haq · हक़
 
-**Haq: Voice-First Wage Grievance Assistant** is a solo Scaler × Wispr Flow HackOS Round 2 prototype for the livelihoods and small business theme. A worker describes unpaid wages in Hindi or Hinglish, checks the recorded facts, corrects them by voice or text, and downloads a worker-checked account.
+**Haq: Voice-First Wage Grievance Assistant** is a solo Scaler × Wispr Flow HackOS Round 2 prototype for the livelihoods and small business theme. A worker describes unpaid wages in Hindi or Hinglish, checks the recorded facts, corrects them by voice or text, and chooses a next step. They can prepare a payment request, get ready to call a reviewed helpline, or keep their checked account.
 
 ## Start with Docker
 
@@ -35,6 +35,8 @@ The production build is static in `dist/`. Serve from localhost or HTTPS for mic
 
 1. **Delhi shop employee.** Select **बोलकर शुरू करें**, review the mic notice and tap **बोलें** after the question. Say “Meri company ne do mahine se salary nahi di.” Supply Delhi and New Delhi, direct employment at a clothing shop, ₹15,000 a month, payday on the seventh, an attendance photo and WhatsApp messages. In Review, say **“Do nahi, teen mahine.”** Listen to the revised facts, then say **“Haan, sab sahi hai.”** Open the downloaded text file and check the period and monthly pay. Haq includes the Delhi enquiry contact while its source review is current.
 2. **Bengaluru startup employee.** Select **लिखकर शुरू करें**. Enter “Main Bengaluru, Karnataka mein ek private startup ki salaried employee hoon. Ek mahine ki salary nahi mili. Meri salary bayalees hazaar rupaye mahina hai.” Answer “pata nahi” for payday and “offer letter aur payslip” for records. Confirm the facts and download the summary. The outcome explains Haq’s coverage gap for this workplace.
+
+After confirmation, say “मुझे अपनी तनख़्वाह माँगनी है” or choose the matching button. Haq reads the payment request in voice mode. Edit the message, dictate a complete replacement, or copy it. Sending it is the worker’s decision. “मुझे बाहर से मदद चाहिए” opens call preparation with a dial link for supported cases. The summary remains downloadable from either path. Editing case facts returns to review and generates a fresh request after confirmation.
 
 A short answer like “pandrah” needs a full amount. Workers can mark any required field unknown. Only a worker-stated total is included as a claim. Reopening Review or editing facts requires confirmation again.
 

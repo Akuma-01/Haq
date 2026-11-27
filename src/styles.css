@@ -689,3 +689,8 @@ dialog p + .primary {
     scroll-behavior: auto !important;
   }
 }
+
+.next-choices { display: grid; gap: .75rem; margin-block: 1.25rem; }
+.next-choices button { justify-content: flex-start; text-align: start; }
+.outcome h3 { margin-block: 1rem .25rem; font-size: 1.1rem; }
+.outcome textarea { margin-block: .7rem; }

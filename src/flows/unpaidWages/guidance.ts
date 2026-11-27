@@ -9,6 +9,7 @@ export interface GuidanceEntry {
   workArrangements: readonly string[]
   title: string
   action: string
+  phone: string
   publisher: string
   url: string
   supportingSection: string
@@ -37,6 +38,7 @@ export const reviewedGuidance: readonly GuidanceEntry[] = [
     title: 'दिल्ली श्रमिक हेल्पलाइन',
     action:
       'रुकी हुई तनख़्वाह के बारे में पूछने के लिए दिल्ली श्रम विभाग की श्रमिक हेल्पलाइन 155214 पर फ़ोन कर सकते हैं।',
+    phone: '155214',
     publisher: 'श्रम विभाग, दिल्ली सरकार',
     url: 'https://labour.delhi.gov.in/labour/whom-contact-help-or-grievance-redressal-hq',
     supportingSection: 'SHARMIK – HELP LINE (155214)',

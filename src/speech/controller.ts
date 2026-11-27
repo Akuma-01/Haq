@@ -34,7 +34,7 @@ export class SpeechController {
   private timer: ReturnType<typeof setTimeout> | undefined
   private cancelled = false
   constructor(private events: SpeechEvents) {}
-  listen() {
+  listen(onFinal = this.events.final) {
     if (this.recognition || this.utterance) return
     if (!canListen()) {
       this.events.error(
@@ -96,7 +96,7 @@ export class SpeechController {
           failure || 'जवाब सुनाई नहीं दिया। फिर बोलें या लिखें।',
           'input',
         )
-      else this.events.final(finalText)
+      else onFinal(finalText)
     }
     this.events.state('starting')
     try {

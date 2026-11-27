@@ -1,3 +1,4 @@
+import { workerWords, spokenChoice } from '../src/flows/unpaidWages/actions'
 import { expect, test, describe } from 'vitest'
 import {
   initialSession,
@@ -146,4 +147,28 @@ test('a reported outstanding total stays separate from the rate', () => {
   const s = answer(start(), 'My salary is unpaid. Total 30000 rupees')
   expect(s.facts.amount.status).toBe('missing')
   expect(s.facts.total.value).toBe('3000000')
+})
+
+test('next steps use the confirmed period and rate, and preserve uncertainty', () => {
+  const review = atReview()
+  expect(() => workerWords(review, 'employer')).toThrow()
+  const corrected = answer(answer(review, 'Do nahi, teen mahine'), 'haan')
+  const message = workerWords(corrected, 'employer')
+  expect(message).toContain('3 महीने की तनख़्वाह बाकी')
+  expect(message).toContain('₹15,000 प्रति महीना')
+  expect(message).not.toContain('45,000')
+  expect(workerWords(corrected, 'help')).toContain('कौन से रिकॉर्ड')
+  const unknown = answer(
+    sessionReducer(corrected, { type: 'edit', key: 'period' }),
+    'पता नहीं',
+  )
+  expect(workerWords(answer(unknown, 'हाँ'), 'employer')).not.toContain(
+    '3 महीने',
+  )
+})
+test('routes an explicit spoken choice and asks again on conflicting or negated choices', () => {
+  expect(spokenChoice('मुझे अपनी तनख़्वाह माँगनी है')).toBe('employer')
+  expect(spokenChoice('Mujhe bahar se madad chahiye')).toBe('help')
+  expect(spokenChoice('मदद नहीं चाहिए')).toBeNull()
+  expect(spokenChoice('employer or help')).toBeNull()
 })

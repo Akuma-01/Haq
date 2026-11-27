@@ -6,7 +6,6 @@ import {
   ShieldCheck,
   LockKeyhole,
   FileText,
-  ListChecks,
   Check,
   Square,
   Volume2,
@@ -14,8 +13,6 @@ import {
   RotateCcw,
   Pencil,
   Download,
-  ExternalLink,
-  BookOpen,
   X,
 } from 'lucide-react'
 import { Statement } from './components/Statement'
@@ -30,8 +27,8 @@ import {
 } from './core/session'
 import { fieldKeys, type FieldKey, type Channel } from './core/case'
 import { labels } from './flows/unpaidWages/questions'
-import { downloadSummary, gap } from './core/export'
-import { evidenceFor, guidanceFor } from './flows/unpaidWages/guidance'
+import { downloadSummary } from './core/export'
+import { WorkerActions } from './components/WorkerActions'
 import {
   SpeechController,
   audioLabels,
@@ -42,7 +39,7 @@ const steps: { stage: Stage; label: string }[] = [
   { stage: 'start', label: 'शुरुआत' },
   { stage: 'intake', label: 'बातचीत' },
   { stage: 'review', label: 'तथ्य जाँचें' },
-  { stage: 'guidance', label: 'सारांश' },
+  { stage: 'guidance', label: 'अगला कदम' },
 ]
 function App() {
   const [s, dispatch] = useReducer(sessionReducer, undefined, initialSession)
@@ -78,15 +75,7 @@ function App() {
   const review = s.stage === 'review' && !s.focus
   const active = s.stage === 'intake' || s.stage === 'review'
   const current = steps.findIndex((step) => step.stage === s.stage)
-  const source = s.stage === 'guidance' ? guidanceFor(s) : null
-  const result =
-    'आपका जाँचा हुआ सारांश तैयार है। ' + (source ? source.action : gap)
-  const spoken =
-    s.stage === 'guidance'
-      ? result
-      : review
-        ? s.hint || readback(s)
-        : question(s)
+  const spoken = review ? s.hint || readback(s) : question(s)
   useEffect(() => {
     // Refresh the browser's voice inventory, including voices loaded asynchronously.
     const synth = window.speechSynthesis
@@ -109,9 +98,9 @@ function App() {
     }
   }, [speech])
   useEffect(() => {
-    if (s.stage !== 'start' && sound && !modal) speech.speak(spoken)
+    if (active && sound && !modal) speech.speak(spoken)
     // Each final turn, including a retry with identical words, is a new prompt.
-  }, [s.stage, s.turn, s.focus, spoken, sound, speech, modal])
+  }, [active, s.stage, s.turn, s.focus, spoken, sound, speech, modal])
   useEffect(() => {
     if (modal && !dialog.current?.open) dialog.current?.showModal()
     if (!modal && dialog.current?.open) dialog.current?.close()
@@ -255,8 +244,8 @@ function App() {
                 तनख़्वाह की बात कहें।
               </h1>
               <p className="lead">
-                हिंदी या हिंग्लिश में बताइए क्या हुआ। हक़ आपकी बात सुनकर एक
-                सारांश बनाएगा, जिसे आप जाँचकर अपने पास रख सकते हैं।
+                हिंदी या हिंग्लिश में बताइए क्या हुआ। अपनी बात जाँचें, फिर वेतन
+                माँगने का संदेश तैयार करें या मदद का रास्ता देखें।
               </p>
               <div className="start-actions">
                 <button className="primary" onClick={() => showModal('voice')}>
@@ -284,7 +273,7 @@ function App() {
               </div>
               <h1 ref={heading} tabIndex={-1}>
                 {s.stage === 'guidance'
-                  ? 'आपका सारांश तैयार है।'
+                  ? 'अब आप क्या करना चाहेंगे?'
                   : review
                     ? 'क्या ये बातें सही हैं?'
                     : question(s)}
@@ -440,10 +429,15 @@ function App() {
               )}
               {s.stage === 'guidance' && (
                 <>
-                  <p className="intro">
-                    आपने अपने तथ्य जाँच लिए हैं। फ़ाइल किसके साथ साझा करनी है,
-                    यह आप तय करें।
-                  </p>
+                  <WorkerActions
+                    data={s}
+                    audio={audio}
+                    speech={speech}
+                    sound={sound}
+                    consent={consent}
+                    paused={!!modal}
+                    requestConsent={() => showModal('voice')}
+                  />
                   <button
                     className="primary"
                     onClick={() => {
@@ -457,35 +451,7 @@ function App() {
                   {downloaded && (
                     <p role="status">फ़ाइल का नाम: haq-wage-summary.txt</p>
                   )}
-                  <section className="outcome">
-                    <h2>
-                      <ListChecks />
-                      संभालकर रखें
-                    </h2>
-                    <ul>
-                      {evidenceFor(s).map((item) => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </section>
-                  <section className="outcome">
-                    <h2>
-                      <BookOpen />
-                      अगला कदम
-                    </h2>
-                    <p>{source?.action ?? gap}</p>
-                    {source && (
-                      <>
-                        <a href={source.url} target="_blank" rel="noreferrer">
-                          {source.publisher}
-                          <ExternalLink size={15} />
-                        </a>
-                        <small>स्रोत जाँचा गया · {source.reviewedOn}</small>
-                      </>
-                    )}
-                  </section>
                   <div className="action-group">
-                    {playback}
                     <button
                       className="link"
                       onClick={() => {
