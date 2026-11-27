@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Haq · Speech check</title>
+  <style>
+    :root { color-scheme: light; font: 100%/1.55 system-ui, sans-serif; background: #faf7f0; color: #202b29; }
+    body { max-width: 42rem; margin: auto; padding: 1.25rem; }
+    h1, h2 { line-height: 1.3; }
+    section { margin-block: 1.5rem; }
+    p { margin-block: .65rem; }
+    .panel { border-block: 1px solid #bbc6bd; padding-block: 1rem; }
+    button, input[type=text] { min-height: 3rem; border: 1px solid #667d72; border-radius: .5rem; font: inherit; padding: .45rem .85rem; background: white; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #76500e; outline-offset: 2px; }
+    button.primary { background: #155c50; color: white; }
+    #stop { color: #993b32; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .75rem; }
+    a { color: #155c50; }
+    .check { display: block; padding-block: .5rem; cursor: pointer; }
+    .check input { height: 1.2rem; width: 1.2rem; vertical-align: middle; }
+    #line { font-size: 1.3rem; }
+    #heard, #summary { overflow-wrap: anywhere; white-space: pre-wrap; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <a href="./">हक़ · Back to Haq</a>
+  <h1>Hindi / Hinglish speech check</h1>
+  <p>Use the demo phone or laptop and the fictional lines below. Speak naturally. Mark a line correct only when the meaning and numbers survive. Run all eight lines twice.</p>
+  <section aria-label="Device details">
+    <label>Device and operating system <input type="text" id="device" placeholder="e.g. Pixel 7, Android 15" autocomplete="off"></label>
+    <p id="capability"></p>
+  </section>
+  <section class="panel" aria-label="Voice permission">
+    <p>The browser may send speech to an external service for recognition. Haq keeps the transcript in this tab and does not save audio. Refreshing or clearing the check removes your results.</p>
+    <label class="check"><input type="checkbox" id="consent"> I agree to use this browser’s microphone and speech service.</label>
+  </section>
+  <section id="trial">
+    <p id="position"></p>
+    <h2 id="prompt" lang="hi" tabindex="-1"></h2>
+    <p>Say this sample aloud</p>
+    <p id="line" lang="hi"></p>
+    <div class="actions">
+      <button id="listen" class="primary" type="button">Speak</button>
+      <button id="play" type="button">Hear Hindi prompt</button>
+      <button id="stop" disabled type="button">Stop</button>
+    </div>
+    <p id="state" role="status">Mic off.</p>
+    <p><strong>Heard</strong> <span id="heard" lang="hi">—</span></p>
+    <div class="actions">
+      <button id="correct" type="button" disabled>Meaning correct</button>
+      <button id="miss" type="button" disabled>Meaning missed</button>
+    </div>
+  </section>
+  <section aria-labelledby="sound-heading" class="panel">
+    <h2 id="sound-heading">Readback and Stop check</h2>
+    <p>Play the corrected three-month account. Stop it midway. Play it again, listen to the end and check that the mic stays off.</p>
+    <div class="actions">
+      <button id="readback" type="button">Hear corrected account</button>
+      <button id="stopReadback" type="button" disabled>Stop playback</button>
+    </div>
+    <p id="voice" role="status"></p>
+    <label class="check"><input type="checkbox" id="audible"> I heard three months, ₹15,000 per month and the seventh clearly.</label>
+    <label class="check"><input type="checkbox" id="stopped"> Stop silenced playback and the mic stayed off.</label>
+  </section>
+  <section>
+    <h2>Results</h2>
+    <p id="summary" aria-live="polite"></p>
+    <button type="button" id="clear">Clear check and start again</button>
+  </section>
+  <script>
+    const trials = [
+      ["क्या हुआ?", "मेरी कंपनी ने दो महीने से सैलरी नहीं दी।"],
+      ["आप कहाँ काम करते हैं?", "दिल्ली में, शहर नई दिल्ली है।"],
+      ["आप वहाँ किस तरह काम करते हैं?", "कपड़े की दुकान में सीधे मालिक के लिए काम करता हूँ।"],
+      ["कितनी तनख़्वाह तय हुई थी?", "पंद्रह हज़ार रुपये महीने के।"],
+      ["तनख़्वाह किस दिन मिलनी तय थी?", "हर महीने की सात तारीख को।"],
+      ["कौन से रिकॉर्ड आपके पास हैं?", "अटेंडेंस की फ़ोटो और मालिक के व्हाट्सऐप मैसेज।"],
+      ["क्या दो महीने सही हैं?", "दो नहीं, तीन महीने।"],
+      ["अब सब सही है?", "हाँ, सब सही है।"],
+    ];
+    const review = "आप नई दिल्ली में कपड़े की दुकान में काम करते हैं। तीन महीने की तनख़्वाह नहीं मिली। पंद्रह हज़ार रुपये महीना तय था, हर महीने की सात तारीख को। आपके पास अटेंडेंस की फ़ोटो और व्हाट्सऐप मैसेज हैं। क्या अब सब सही है?";
+    const el = id => document.getElementById(id);
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const synth = window.speechSynthesis;
+    const critical = [0, 3, 4, 6, 7];
+    const filled = [];
+    let attempt = 1;
+    let scorable = false;
+    let finalText = "";
+    let recognizer = null;
+    let speech = null;
+    let captureTimer = null;
+    let finishTimer = null;
+    let playbackTimer = null;
+    let cancelling = false;
+    let unusableMic = false;
+    let lastVoice = "";
+    let didStopReadback = false;
+    let didFinishReadback = false;
+
+    function hindiVoice() {
+      return synth?.getVoices().find(v => /^hi(?:[-_]|$)/i.test(v.lang));
+    }
+    function refresh() {
+      const count = filled.length;
+      const busy = Boolean(recognizer || speech);
+      const done = count === 16;
+      const allowed = el("consent").checked;
+      el("trial").hidden = done;
+      if (!done) {
+        const [question, line] = trials[count % 8];
+        el("position").textContent = "Run " + (Math.floor(count / 8) + 1) + " of 2 · Line " + (count % 8 + 1) + " of 8 · Attempt " + attempt;
+        el("prompt").textContent = question;
+        el("line").textContent = line;
+      }
+      el("listen").disabled = done || busy || !allowed || !Recognition || unusableMic || scorable;
+      el("listen").textContent = attempt === 2 ? "Retry once" : "Speak";
+      el("play").disabled = done || busy || !synth;
+      el("readback").disabled = busy || !synth;
+      el("stop").disabled = !busy || cancelling;
+      el("stopReadback").disabled = !speech;
+      el("correct").disabled = busy || !scorable || !finalText || !allowed;
+      el("miss").disabled = busy || !scorable || !allowed;
+      el("audible").disabled = !didFinishReadback;
+      el("stopped").disabled = !didStopReadback;
+      const voice = hindiVoice();
+      el("voice").textContent = synth
+        ? (speech ? "Playing Hindi audio · mic off · " : "Playback voice · ") + (voice?.name || "Browser default requested in Hindi")
+        : "Speech playback unavailable.";
+      el("capability").textContent = Recognition ? "Recognition available · hi-IN" : "Speech recognition unavailable. Repeat the check on another device.";
+      const lines = [el("device").value.trim(), navigator.userAgent, "Language · hi-IN"].filter(Boolean);
+      if (lastVoice) lines.push("Playback · " + lastVoice);
+      [0, 1].forEach(run => {
+        const scores = filled.slice(run * 8, run * 8 + 8);
+        lines.push("Run " + (run + 1) + " · " + scores.filter(n => n === 1).length + "/8 first try · " + scores.filter(n => n === 2).length + " on retry · " + scores.filter(n => n === 0).length + " missed · " + scores.length + "/8 tested");
+      });
+      if (done) {
+        const recognitionPass = [0, 8].every(offset =>
+          filled.slice(offset, offset + 8).filter(n => n === 1).length >= 7 &&
+          critical.every(i => filled[offset + i] > 0)
+        );
+        if (!recognitionPass) lines.push("Recognition missed the demo threshold. Test an alternate device.");
+        else if (el("audible").checked && el("stopped").checked) lines.push("Speech check passed on this device.");
+        else lines.push("Recognition threshold met. Confirm playback and Stop before accepting this device.");
+      }
+      el("summary").textContent = lines.join("\n");
+    }
+    function score(ok) {
+      if (!ok && attempt === 1) {
+        attempt = 2;
+      } else {
+        filled.push(ok ? attempt : 0);
+        attempt = 1;
+      }
+      scorable = false;
+      finalText = "";
+      el("heard").textContent = "—";
+      el("state").textContent = "Mic off.";
+      refresh();
+      if (filled.length < 16) el("prompt").focus();
+    }
+    function begin() {
+      if (!el("consent").checked || recognizer || speech || scorable || unusableMic || !Recognition) return;
+      const turn = new Recognition();
+      turn.lang = "hi-IN";
+      turn.continuous = false;
+      turn.interimResults = false;
+      recognizer = turn;
+      cancelling = false;
+      let failure = "";
+      el("state").textContent = "Starting the microphone…";
+      el("heard").textContent = "—";
+      refresh();
+      turn.onstart = () => {
+        if (turn === recognizer && !cancelling) el("state").textContent = "Listening · सुन रहा है";
+      };
+      turn.onresult = event => {
+        if (turn !== recognizer || cancelling) return;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) finalText += " " + event.results[i][0].transcript;
+        }
+        finalText = finalText.trim();
+        el("heard").textContent = finalText || "—";
+      };
+      turn.onerror = event => {
+        if (turn === recognizer && !cancelling) failure = "Recognition error · " + event.error;
+      };
+      turn.onend = () => {
+        if (turn !== recognizer) return;
+        clearTimeout(captureTimer);
+        clearTimeout(finishTimer);
+        recognizer = null;
+        scorable = !cancelling;
+        if (cancelling) finalText = "";
+        el("state").textContent = cancelling ? "Mic off. Attempt cancelled." : (failure || (finalText ? "Mic off. Score the words above." : "No final transcript. Mark this attempt missed."));
+        cancelling = false;
+        refresh();
+      };
+      try {
+        turn.start();
+        captureTimer = setTimeout(() => {
+          if (turn !== recognizer) return;
+          failure = "Listening timed out. Score the attempt.";
+          turn.abort();
+          watchForEnd(turn);
+        }, 16000);
+      } catch (error) {
+        recognizer = null;
+        scorable = true;
+        el("state").textContent = "Microphone could not start. " + error.name;
+        refresh();
+      }
+    }
+    // A recognizer that never signals release must not be overlapped with playback.
+    function watchForEnd(turn) {
+      if (!turn || turn !== recognizer) return;
+      clearTimeout(finishTimer);
+      finishTimer = setTimeout(() => {
+        if (turn !== recognizer) return;
+        el("state").textContent = "The browser did not release the mic. Reload this page to retry.";
+        unusableMic = true;
+        refresh();
+      }, 3000);
+    }
+    function speak(text, isReadback) {
+      if (!synth || recognizer || speech) return;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "hi-IN";
+      const voice = hindiVoice();
+      if (voice) utterance.voice = voice;
+      lastVoice = voice?.name || "browser default, hi-IN requested";
+      speech = { utterance, isReadback };
+      utterance.onend = () => {
+        if (speech?.utterance !== utterance) return;
+        clearTimeout(playbackTimer);
+        speech = null;
+        if (isReadback) didFinishReadback = true;
+        el("state").textContent = "Playback complete. Mic off.";
+        refresh();
+      };
+      utterance.onerror = event => {
+        if (speech?.utterance !== utterance) return;
+        clearTimeout(playbackTimer);
+        speech = null;
+        el("state").textContent = "Playback unavailable · " + event.error;
+        refresh();
+      };
+      el("state").textContent = "Playing Hindi audio. Mic off.";
+      playbackTimer = setTimeout(() => {
+        if (speech?.utterance !== utterance) return;
+        stop();
+        el("state").textContent = "Playback timed out. Retry or use a different Hindi voice on the device.";
+      }, 45000);
+      synth.speak(utterance);
+      refresh();
+    }
+    function stop() {
+      if (recognizer && !cancelling) {
+        cancelling = true;
+        el("state").textContent = "Stopping the microphone…";
+        const turn = recognizer;
+        turn.abort();
+        watchForEnd(turn);
+      }
+      if (speech) {
+        clearTimeout(playbackTimer);
+        if (speech.isReadback) didStopReadback = true;
+        speech = null;
+        synth.cancel();
+        el("state").textContent = "Playback stopped. Mic off.";
+      }
+      refresh();
+    }
+    el("listen").onclick = begin;
+    el("play").onclick = () => speak(trials[filled.length % 8][0], false);
+    el("readback").onclick = () => speak(review, true);
+    el("stop").onclick = el("stopReadback").onclick = stop;
+    el("correct").onclick = () => score(true);
+    el("miss").onclick = () => score(false);
+    el("consent").onchange = () => { if (!el("consent").checked) stop(); refresh(); };
+    el("clear").onclick = () => {
+      stop();
+      el("device").value = "";
+      for (const id of ["consent", "audible", "stopped"]) el(id).checked = false;
+      location.reload();
+    };
+    el("device").oninput = el("audible").onchange = el("stopped").onchange = refresh;
+    if (synth) synth.addEventListener("voiceschanged", refresh);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+    window.addEventListener("pagehide", stop);
+    refresh();
+  </script>
+</body>
+</html>
