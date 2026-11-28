@@ -17,7 +17,11 @@ export function spokenChoice(text: string): WorkerChoice | null {
   return help ? 'help' : 'employer'
 }
 
-export function workerWords(data: CaseData, choice: WorkerChoice) {
+export function workerWords(
+  data: CaseData,
+  choice: WorkerChoice,
+  request = 'कृपया बताइए भुगतान कब होगा।',
+) {
   if (data.confirmedRevision !== data.revision)
     throw new Error('पहले अपने तथ्य जाँचें।')
   const { issue, period, amount, unit } = data.facts
@@ -38,7 +42,7 @@ export function workerWords(data: CaseData, choice: WorkerChoice) {
   parts.push(
     choice === 'help'
       ? 'इस बारे में किससे बात करूँ और कौन से रिकॉर्ड तैयार रखूँ?'
-      : 'कृपया बताइए भुगतान कब होगा।',
+      : request,
   )
   return parts.join(' ')
 }

@@ -17,6 +17,14 @@ import {
   coachReply,
   type CoachTurn,
 } from '../flows/unpaidWages/followUp'
+import {
+  contactAnswer,
+  contactQuestions,
+  contactTips,
+  followUpRequests,
+  type ContactPath,
+  type ContactQuestion,
+} from '../flows/unpaidWages/priorContact'
 import { SavePlan } from './SavePlan'
 import { gap } from '../core/export'
 import {
@@ -55,11 +63,19 @@ export function WorkerActions({
   const [notice, setNotice] = useState('')
   const [turns, setTurns] = useState<CoachTurn[]>([])
   const [question, setQuestion] = useState('')
+  const [contactStep, setContactStep] = useState<ContactQuestion | null>(
+    'contact',
+  )
+  const [contactPath, setContactPath] = useState<ContactPath>('skip')
+  const [contactText, setContactText] = useState('')
+  const [contactNote, setContactNote] = useState('')
+  const tip = contactPath === 'skip' ? '' : contactTips[contactPath]
+  const privatePath = contactPath === 'private'
   const last = turns.at(-1)
   const box = useRef<HTMLTextAreaElement>(null)
   const source = guidanceFor(data)
   const callWords = workerWords(data, 'help')
-  const words =
+  const actionWords =
     choice === 'employer'
       ? draft
       : choice === 'help'
@@ -69,17 +85,80 @@ export function WorkerActions({
         : choice === 'coach' && last
           ? last.reply
           : choicePrompt
+  const words = contactStep
+    ? contactQuestions[contactStep].prompt
+    : [tip, actionWords].filter(Boolean).join(' ')
   const currentWords = useRef(words)
   useEffect(() => {
     currentWords.current = words
   }, [words])
   useEffect(() => {
     if (sound && !paused) speech.speak(currentWords.current)
-  }, [choice, choice === 'coach' ? last : null, sound, paused, speech])
+  }, [
+    contactStep,
+    contactPath,
+    choice,
+    choice === 'coach' ? last : null,
+    sound,
+    paused,
+    speech,
+  ])
   function select(next: WorkerChoice | null) {
     speech.cancel()
     setNotice('')
     setChoice(next)
+  }
+  function answerContact(input: string) {
+    if (!contactStep) return
+    speech.cancel()
+    const answer = contactAnswer(contactStep, input)
+    if (!answer) {
+      // A worker may already know which action they want to take.
+      if (contactStep === 'contact') {
+        if (asksForCoaching(input)) {
+          setContactStep(null)
+          followUp(input)
+          return
+        }
+        const direct = spokenChoice(input)
+        if (direct) {
+          setContactStep(null)
+          select(direct)
+          return
+        }
+      }
+      const hint =
+        'बात साफ़ नहीं हुई। अपने जवाब से मिलता विकल्प चुनें या फिर बोलें।'
+      setNotice(hint)
+      if (sound) speech.speak(hint)
+      return
+    }
+    setContactText('')
+    setNotice('')
+    if ('question' in answer) {
+      setContactNote(input)
+      setContactStep(answer.question)
+      return
+    }
+    const path = answer.path
+    if (path === 'skip' || path === 'private') setContactNote('')
+    else if (contactStep !== 'timing') setContactNote(input)
+    setContactStep(null)
+    setContactPath(path)
+    if (path === 'private') select('help')
+    else if (path === 'skip') select(null)
+    else {
+      setDraft(workerWords(data, 'employer', followUpRequests[path]))
+      select('employer')
+    }
+  }
+  function changeContact() {
+    select(null)
+    setContactPath('skip')
+    setContactNote('')
+    setContactText('')
+    setDraft(workerWords(data, 'employer'))
+    setContactStep('contact')
   }
   function followUp(input: string) {
     speech.cancel()
@@ -117,6 +196,10 @@ export function WorkerActions({
     }
     setNotice('')
     speech.listen((text) => {
+      if (contactStep) {
+        answerContact(text)
+        return
+      }
       if (choice === 'employer') {
         setDraft(text)
         if (sound) speech.speak(text)
@@ -146,7 +229,55 @@ export function WorkerActions({
   }
   return (
     <>
-      {!choice && (
+      {contactStep && (
+        <section className="outcome">
+          <h2 aria-live="polite">{contactQuestions[contactStep].prompt}</h2>
+          {contactNote && <p className="heard">आपने कहा · {contactNote}</p>}
+          <div className="action-group">
+            {contactQuestions[contactStep].options.map((label) => (
+              <button
+                key={label}
+                className="secondary"
+                onClick={() => answerContact(label)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              answerContact(contactText)
+            }}
+          >
+            <label htmlFor="prior-contact">अपना जवाब लिखें</label>
+            <textarea
+              id="prior-contact"
+              rows={2}
+              maxLength={1000}
+              value={contactText}
+              onChange={(event) => {
+                speech.cancel()
+                setContactText(event.target.value)
+              }}
+            />
+            <button className="secondary" disabled={!contactText.trim()}>
+              जवाब दें
+            </button>
+          </form>
+        </section>
+      )}
+      {tip && (
+        <div className="outcome">
+          {contactNote && (
+            <p className="heard">
+              पिछली बातचीत के बारे में आपने कहा · {contactNote}
+            </p>
+          )}
+          <p aria-live="polite">{tip}</p>
+        </div>
+      )}
+      {!contactStep && !choice && (
         <div className="next-choices">
           <button className="secondary" onClick={() => select('employer')}>
             <MessageSquare />
@@ -158,7 +289,7 @@ export function WorkerActions({
           </button>
         </div>
       )}
-      {choice !== 'coach' && (
+      {!contactStep && !privatePath && choice !== 'coach' && (
         <button className="secondary" onClick={openCoach}>
           <ListChecks />
           हक़ से आगे पूछें · कौन सा रिकॉर्ड देखूँ?
@@ -236,7 +367,9 @@ export function WorkerActions({
         <section className="outcome">
           <h2>
             <MessageSquare />
-            वेतन के लिए संदेश
+            {followUpRequests[contactPath]
+              ? 'पिछली बातचीत के बाद का संदेश'
+              : 'वेतन के लिए संदेश'}
           </h2>
           <label htmlFor="wage-request">
             अपनी बात के हिसाब से बदलें। भेजना है या नहीं, आप तय करें।
@@ -282,9 +415,11 @@ export function WorkerActions({
           ) : (
             <>
               <p>{gap}</p>
-              <button className="link" onClick={() => select('employer')}>
-                वेतन के लिए संदेश तैयार करें
-              </button>
+              {!privatePath && (
+                <button className="link" onClick={() => select('employer')}>
+                  वेतन के लिए संदेश तैयार करें
+                </button>
+              )}
             </>
           )}
         </section>
@@ -295,11 +430,13 @@ export function WorkerActions({
             {choice !== 'help' && (
               <button className="secondary" onClick={listen}>
                 <Mic />
-                {choice === 'coach'
-                  ? 'सवाल या जवाब बोलें'
-                  : choice
-                    ? 'पूरा नया संदेश बोलें'
-                    : 'विकल्प बोलें'}
+                {contactStep
+                  ? 'अपना जवाब बोलें'
+                  : choice === 'coach'
+                    ? 'सवाल या जवाब बोलें'
+                    : choice
+                      ? 'पूरा नया संदेश बोलें'
+                      : 'विकल्प बोलें'}
               </button>
             )}
             <button
@@ -325,7 +462,12 @@ export function WorkerActions({
             </button>
           </>
         )}
-        {choice && (
+        {!contactStep && (
+          <button className="link" onClick={changeContact}>
+            पिछली बातचीत का जवाब बदलें
+          </button>
+        )}
+        {choice && !privatePath && (
           <button className="link" onClick={() => select(null)}>
             दूसरा विकल्प चुनें
           </button>
@@ -346,12 +488,19 @@ export function WorkerActions({
           ))}
         </ul>
       </section>
-      <SavePlan
-        data={data}
-        draft={draft}
-        source={source}
-        suggestions={discussedSuggestions(turns)}
-      />
+      {!contactStep && (
+        <SavePlan
+          key={contactPath}
+          data={data}
+          draft={privatePath ? '' : draft}
+          allowEmployer={!privatePath}
+          source={source}
+          suggestions={[
+            ...(tip && contactPath !== 'first' ? [tip] : []),
+            ...discussedSuggestions(turns),
+          ]}
+        />
+      )}
     </>
   )
 }

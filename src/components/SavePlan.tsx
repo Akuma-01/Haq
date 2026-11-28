@@ -6,11 +6,18 @@ import type { GuidanceEntry } from '../flows/unpaidWages/guidance'
 
 type Props = {
   data: CaseData
+  allowEmployer: boolean
   draft: string
   source: GuidanceEntry | null
   suggestions: string[]
 }
-export function SavePlan({ data, draft, source, suggestions }: Props) {
+export function SavePlan({
+  data,
+  draft,
+  source,
+  suggestions,
+  allowEmployer,
+}: Props) {
   const groupId = useId()
   const [action, setAction] = useState<SavedPlan['action']>()
   const [selected, setSelected] = useState<string[]>([])
@@ -23,41 +30,45 @@ export function SavePlan({ data, draft, source, suggestions }: Props) {
     <details className="save-plan" onChange={() => setSaved(false)}>
       <summary>मेरा अगला कदम सहेजें</summary>
       <p>जाँचे हुए तथ्यों के साथ फ़ाइल में क्या जोड़ना है, आप चुनें।</p>
-      <fieldset>
-        <legend>मैं क्या करना चाहता हूँ?</legend>
-        <label>
-          <input
-            type="radio"
-            name={groupId}
-            checked={currentAction === 'employer'}
-            onChange={() => setAction('employer')}
-          />
-          भुगतान की तारीख़ पूछना
-        </label>
-        {source && (
-          <label>
-            <input
-              type="radio"
-              name={groupId}
-              checked={currentAction === 'help'}
-              onChange={() => setAction('help')}
-            />
-            {source.title} से पूछना
-          </label>
-        )}
-        {currentAction && (
-          <button
-            type="button"
-            className="link"
-            onClick={() => {
-              setAction(undefined)
-              setSaved(false)
-            }}
-          >
-            कदम हटाएँ
-          </button>
-        )}
-      </fieldset>
+      {(allowEmployer || source) && (
+        <fieldset>
+          <legend>मैं क्या करना चाहता हूँ?</legend>
+          {allowEmployer && (
+            <label>
+              <input
+                type="radio"
+                name={groupId}
+                checked={currentAction === 'employer'}
+                onChange={() => setAction('employer')}
+              />
+              भुगतान की तारीख़ पूछना
+            </label>
+          )}
+          {source && (
+            <label>
+              <input
+                type="radio"
+                name={groupId}
+                checked={currentAction === 'help'}
+                onChange={() => setAction('help')}
+              />
+              {source.title} से पूछना
+            </label>
+          )}
+          {currentAction && (
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setAction(undefined)
+                setSaved(false)
+              }}
+            >
+              कदम हटाएँ
+            </button>
+          )}
+        </fieldset>
+      )}
       {!!suggestions.length && (
         <fieldset>
           <legend>मुझे ढूँढना या सँभालना है</legend>

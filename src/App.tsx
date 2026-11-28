@@ -273,7 +273,7 @@ function App() {
               </div>
               <h1 ref={heading} tabIndex={-1}>
                 {s.stage === 'guidance'
-                  ? 'अब आप क्या करना चाहेंगे?'
+                  ? 'आपका सारांश तैयार है'
                   : review
                     ? 'क्या ये बातें सही हैं?'
                     : question(s)}
