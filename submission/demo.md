@@ -11,7 +11,7 @@
 | 1:56–2:24 | Answer the optional prior-contact question by voice. Clarify the promised date, then select **English** in the message editor. | Worker — “HR ko do baar WhatsApp kiya. Bola Friday ko denge.” Then “Beet gaya.” Show the request for a new payment date alongside three months and ₹15,000 per month. |
 | 2:24–2:40 | Open **मेरा अगला कदम सहेजें**, choose the payment-date request and approve the English message. Download and open the file on that chosen step. Close on the repository URL. | Narrator — “This is what I’ve decided to ask. The message and the checked facts are mine to keep.” |
 
-For an unscripted rehearsal, give a real speaker only the fictional situation and ask them to leave with a useful next step. Record where they needed help or had to repeat themselves.
+For an unscripted rehearsal, give a real speaker this fictional brief: “You still work directly for a private clothing shop in New Delhi. You earn ₹15,000 each calendar month. Last month’s pay has not arrived. Find out when monthly pay is generally due, then leave with a message you would be comfortable sending.” Let the speaker choose their own words. Note whether they found the rule, could explain which pay period it covered, and could return to the draft without help. Record any prompt they had to repeat.
 
 For an evidence-focused ending, ask “कौन सा रिकॉर्ड देखूँ?” after confirmation. Answer “हाँ” to the chat question, listen for what to preserve, then ask “अब क्या करूँ?” and show the available action. Use this in place of the call walkthrough to stay within three minutes.
 

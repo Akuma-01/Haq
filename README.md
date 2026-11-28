@@ -66,6 +66,8 @@ The demo threshold is 7 of 8 first-try meanings per round, the critical turns in
 
 The reviewed entry is limited to an unpaid-wage enquiry for a directly employed shop worker who reports a Delhi workplace and a supported Delhi city. It points to the Delhi Labour Department’s **155214** helpline. The official listing was reviewed on 26 November 2026, with the next review due by 26 February 2027. A missing, expired or ambiguous match still yields a summary and evidence checklist. The worker initiates any contact. [Delhi Labour Department grievance contacts](https://labour.delhi.gov.in/labour/whom-contact-help-or-grievance-redressal-hq)
 
+After confirmation, ask **“मेरे मामले में क्या लागू होता है?”** by voice, use the on-screen button, or type the question during follow-up. For a directly employed Delhi shop worker reporting monthly unpaid wages, Haq clarifies continued private employment and the regular monthly wage period. It then reads the general timing rule, shows the original passage, and links to the official text. The source was checked on 28 November 2026, with the next review due by 28 February 2027. Other work arrangements, final settlement, uncertain answers and expired reviews produce a coverage explanation. A short-pay case gets a comparison of the worker’s checked figures and a payslip check. [Code on Wages, section 17 and its qualifications](https://www.indiacode.nic.in/bitstream/123456789/15793/1/aA2019-29.pdf#page=12)
+
 ## Engineering handoff
 
 | Location | Responsibility |

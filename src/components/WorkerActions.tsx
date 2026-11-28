@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
+  BookOpen,
   Check,
   Copy,
   ExternalLink,
@@ -35,6 +36,15 @@ import {
   draftLanguages,
   type DraftLanguage,
 } from '../flows/unpaidWages/employerDraft'
+import {
+  asksAboutRights,
+  rightsAnswer,
+  rightsQuestion,
+  scopeReply,
+  timingSource,
+  type ScopeReply,
+  type TimingContext,
+} from '../flows/unpaidWages/rights'
 import { SavePlan } from './SavePlan'
 import { gap } from '../core/export'
 import {
@@ -76,6 +86,9 @@ export function WorkerActions({
     : choicePrompt
   const coverageGap = short ? shortPayGap : gap
   const [choice, setChoice] = useState<WorkerChoice | 'coach' | null>(null)
+  const [rightsOpen, setRightsOpen] = useState(false)
+  const [scope, setScope] = useState<TimingContext>(null)
+  const rights = rightsAnswer(data, scope)
   const [language, setLanguage] = useState<DraftLanguage>('hi')
   const [edits, setEdits] = useState<Partial<Record<DraftLanguage, string>>>({})
   const [notice, setNotice] = useState('')
@@ -92,7 +105,7 @@ export function WorkerActions({
   const draft = privatePath
     ? ''
     : (edits[language] ?? employerDraft(data, contactPath, language))
-  const draftActive = choice === 'employer'
+  const draftActive = !rightsOpen && choice === 'employer'
   const speechLocale = draftActive && language === 'en' ? 'en-IN' : 'hi-IN'
   const last = turns.at(-1)
   const box = useRef<HTMLTextAreaElement>(null)
@@ -108,11 +121,16 @@ export function WorkerActions({
         : choice === 'coach' && last
           ? last.reply
           : prompt
-  const words = contactStep
-    ? contactQuestions[contactStep].prompt
-    : draftActive && language !== 'hi'
-      ? draft
-      : [tip, actionWords].filter(Boolean).join(' ')
+  const words = rightsOpen
+    ? rights.text
+    : contactStep
+      ? contactQuestions[contactStep].prompt +
+        (contactStep === 'contact'
+          ? ' नियम जानने के लिए पूछें, मेरे मामले में क्या लागू होता है?'
+          : '')
+      : draftActive && language !== 'hi'
+        ? draft
+        : [tip, actionWords].filter(Boolean).join(' ')
   const currentWords = useRef(words)
   useEffect(() => {
     currentWords.current = words
@@ -125,12 +143,27 @@ export function WorkerActions({
     speechLocale,
     contactStep,
     contactPath,
+    rightsOpen,
+    scope,
     choice,
     choice === 'coach' ? last : null,
     sound,
     paused,
     speech,
   ])
+  function toggleRights(open: boolean) {
+    speech.cancel()
+    setNotice('')
+    setRightsOpen(open)
+    setScope(null)
+  }
+  function answerScope(answer: ScopeReply) {
+    speech.cancel()
+    setNotice('')
+    setScope((previous) =>
+      answer === 'regular' && previous === null ? 'working' : answer,
+    )
+  }
   function setDraft(value: string) {
     setEdits((previous) => ({ ...previous, [language]: value }))
   }
@@ -142,6 +175,10 @@ export function WorkerActions({
   function answerContact(input: string) {
     if (!contactStep) return
     speech.cancel()
+    if (asksAboutRights(input)) {
+      toggleRights(true)
+      return
+    }
     const answer = contactAnswer(contactStep, input)
     if (!answer) {
       // A worker may already know which action they want to take.
@@ -192,6 +229,10 @@ export function WorkerActions({
     speech.cancel()
     setNotice('')
     setQuestion('')
+    if (asksAboutRights(input)) {
+      toggleRights(true)
+      return
+    }
     const action = spokenChoice(input)
     if (
       !asksForCoaching(input) &&
@@ -224,6 +265,20 @@ export function WorkerActions({
     }
     setNotice('')
     speech.listen((text) => {
+      if (rightsOpen) {
+        const reply = scopeReply(text)
+        if (reply) answerScope(reply)
+        else {
+          const hint = 'हाँ, नहीं या पता नहीं कहें। ' + rights.text
+          setNotice(hint)
+          if (sound) speech.speak(hint)
+        }
+        return
+      }
+      if (!draftActive && asksAboutRights(text)) {
+        toggleRights(true)
+        return
+      }
       if (contactStep) {
         answerContact(text)
         return
@@ -264,7 +319,75 @@ export function WorkerActions({
   }
   return (
     <>
-      {short && !choice && (
+      {!rightsOpen && (
+        <button className="secondary" onClick={() => toggleRights(true)}>
+          <BookOpen />
+          {rightsQuestion}
+        </button>
+      )}
+      {rightsOpen && (
+        <section className="outcome">
+          <h2>
+            <BookOpen />
+            {rightsQuestion}
+          </h2>
+          <p aria-live="polite">{rights.text}</p>
+          {rights.kind === 'clarify' && (
+            <div className="action-group">
+              <button
+                className="secondary"
+                onClick={() => answerScope('regular')}
+              >
+                हाँ
+              </button>
+              <button
+                className="secondary"
+                onClick={() => answerScope('other')}
+              >
+                नहीं
+              </button>
+              <button
+                className="secondary"
+                onClick={() => answerScope('unknown')}
+              >
+                पता नहीं
+              </button>
+            </div>
+          )}
+          {rights.kind === 'rule' && (
+            <>
+              <h3>{timingSource.title}</h3>
+              <blockquote lang="en">{timingSource.passage}</blockquote>
+              <a
+                href={timingSource.url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => speech.cancel()}
+              >
+                {timingSource.publisher} पर धारा पढ़ें{' '}
+                <ExternalLink size={15} />
+              </a>
+              <small>स्रोत जाँचा गया · {timingSource.reviewedOn}</small>
+            </>
+          )}
+          {scope && (
+            <button
+              className="link"
+              onClick={() => {
+                speech.cancel()
+                setScope(null)
+                setNotice('')
+              }}
+            >
+              अपना जवाब बदलें
+            </button>
+          )}
+          <button className="link" onClick={() => toggleRights(false)}>
+            वापस बातचीत पर जाएँ
+          </button>
+        </section>
+      )}
+      {!rightsOpen && short && !choice && (
         <section className="outcome">
           <h2>वेतन का हिसाब जाँचें</h2>
           {difference && <p>हाथ में मिलने वाली रकम से फ़र्क · {difference}</p>}
@@ -274,7 +397,7 @@ export function WorkerActions({
           {!source && <small>{coverageGap}</small>}
         </section>
       )}
-      {contactStep && (
+      {!rightsOpen && contactStep && (
         <section className="outcome">
           <h2 aria-live="polite">{contactQuestions[contactStep].prompt}</h2>
           {contactNote && <p className="heard">आपने कहा · {contactNote}</p>}
@@ -312,7 +435,7 @@ export function WorkerActions({
           </form>
         </section>
       )}
-      {tip && (
+      {!rightsOpen && tip && (
         <div className="outcome">
           {contactNote && (
             <p className="heard">
@@ -322,7 +445,7 @@ export function WorkerActions({
           <p aria-live="polite">{tip}</p>
         </div>
       )}
-      {!contactStep && !choice && (
+      {!rightsOpen && !contactStep && !choice && (
         <div className="next-choices">
           <button className="secondary" onClick={() => select('employer')}>
             <MessageSquare />
@@ -334,13 +457,13 @@ export function WorkerActions({
           </button>
         </div>
       )}
-      {!contactStep && !privatePath && choice !== 'coach' && (
+      {!rightsOpen && !contactStep && !privatePath && choice !== 'coach' && (
         <button className="secondary" onClick={openCoach}>
           <ListChecks />
           हक़ से आगे पूछें · कौन सा रिकॉर्ड देखूँ?
         </button>
       )}
-      {choice === 'coach' && last && (
+      {!rightsOpen && choice === 'coach' && last && (
         <section className="outcome">
           <h2>
             <MessageSquare />
@@ -408,7 +531,7 @@ export function WorkerActions({
           )}
         </section>
       )}
-      {choice === 'employer' && (
+      {!rightsOpen && choice === 'employer' && (
         <section className="outcome">
           <h2>
             <MessageSquare />
@@ -457,7 +580,7 @@ export function WorkerActions({
           </button>
         </section>
       )}
-      {choice === 'help' && (
+      {!rightsOpen && choice === 'help' && (
         <section className="outcome">
           <h2>
             <Phone />
@@ -493,10 +616,10 @@ export function WorkerActions({
       <div className="action-group">
         {audio === 'idle' ? (
           <>
-            {choice !== 'help' && (
+            {(rightsOpen ? rights.kind === 'clarify' : choice !== 'help') && (
               <button className="secondary" onClick={listen}>
                 <Mic />
-                {contactStep
+                {rightsOpen || contactStep
                   ? 'अपना जवाब बोलें'
                   : choice === 'coach'
                     ? 'सवाल या जवाब बोलें'
@@ -511,7 +634,7 @@ export function WorkerActions({
               onClick={() => speech.speak(words, speechLocale)}
             >
               <Volume2 />
-              {choice === 'employer' ? 'संदेश सुनें' : 'फिर सुनें'}
+              {draftActive ? 'संदेश सुनें' : 'फिर सुनें'}
             </button>
           </>
         ) : (
@@ -528,12 +651,12 @@ export function WorkerActions({
             </button>
           </>
         )}
-        {!short && !contactStep && (
+        {!rightsOpen && !short && !contactStep && (
           <button className="link" onClick={changeContact}>
             पिछली बातचीत का जवाब बदलें
           </button>
         )}
-        {choice && !privatePath && (
+        {!rightsOpen && choice && !privatePath && (
           <button className="link" onClick={() => select(null)}>
             दूसरा विकल्प चुनें
           </button>

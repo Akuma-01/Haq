@@ -18,6 +18,17 @@ export interface GuidanceEntry {
   reviewDueOn: string
 }
 
+export const delhiCities: readonly string[] = [
+  'दिल्ली',
+  'नई दिल्ली',
+  'नयी दिल्ली',
+  'न्यू दिल्ली',
+  'delhi',
+  'dilli',
+  'new delhi',
+  'nayi dilli',
+]
+
 // These predicates describe the cases Haq has reviewed for its first release.
 export const reviewedGuidance: readonly GuidanceEntry[] = [
   {
@@ -25,16 +36,7 @@ export const reviewedGuidance: readonly GuidanceEntry[] = [
     status: 'approved',
     issue: 'unpaid_wages',
     jurisdiction: 'दिल्ली',
-    workplaceCities: [
-      'दिल्ली',
-      'नई दिल्ली',
-      'नयी दिल्ली',
-      'न्यू दिल्ली',
-      'delhi',
-      'dilli',
-      'new delhi',
-      'nayi dilli',
-    ],
+    workplaceCities: delhiCities,
     workArrangements: ['दुकान में सीधे कर्मचारी'],
     title: 'दिल्ली श्रमिक हेल्पलाइन',
     action:
