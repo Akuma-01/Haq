@@ -7,6 +7,7 @@ import type { GuidanceEntry } from '../flows/unpaidWages/guidance'
 type Props = {
   data: CaseData
   allowEmployer: boolean
+  language: string
   draft: string
   source: GuidanceEntry | null
   suggestions: string[]
@@ -14,6 +15,7 @@ type Props = {
 export function SavePlan({
   data,
   draft,
+  language,
   source,
   suggestions,
   allowEmployer,
@@ -93,7 +95,7 @@ export function SavePlan({
       {draft.trim() && (
         <fieldset>
           <legend>वेतन के लिए संदेश</legend>
-          <p className="plan-message">{draft}</p>
+          <p className="plan-message" lang={language}>{draft}</p>
           <label>
             <input
               type="checkbox"

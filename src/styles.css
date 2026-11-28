@@ -703,3 +703,19 @@ dialog p + .primary {
 .save-plan input { accent-color:var(--green); flex:none; }
 .plan-message { white-space:pre-wrap; overflow-wrap:anywhere; }
 .save-plan[open] { padding-bottom:1rem; }
+
+.draft-languages {
+  margin: .75rem 0;
+  padding: 0;
+  border: 0;
+}
+.draft-languages label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 48px;
+  margin-right: .75rem;
+  cursor: pointer;
+}
+.draft-languages input { accent-color: var(--green); }
+.draft-languages input:focus-visible { outline: 3px solid #986b2e; outline-offset: 3px; }

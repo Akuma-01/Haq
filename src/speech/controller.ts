@@ -34,7 +34,7 @@ export class SpeechController {
   private timer: ReturnType<typeof setTimeout> | undefined
   private cancelled = false
   constructor(private events: SpeechEvents) {}
-  listen(onFinal = this.events.final) {
+  listen(onFinal = this.events.final, locale: 'hi-IN' | 'en-IN' = 'hi-IN') {
     if (this.recognition || this.utterance) return
     if (!canListen()) {
       this.events.error(
@@ -46,7 +46,7 @@ export class SpeechController {
     const turn = new (recognitionClass())()
     this.recognition = turn
     this.cancelled = false
-    turn.lang = 'hi-IN'
+    turn.lang = locale
     turn.continuous = false
     turn.interimResults = true
     let finalText = ''
@@ -131,7 +131,7 @@ export class SpeechController {
     this.recognition.stop()
     if (this.recognition) this.waitForRelease(this.recognition)
   }
-  speak(text: string) {
+  speak(text: string, locale: 'hi-IN' | 'en-IN' = 'hi-IN') {
     if (this.recognition) return
     this.cancel()
     const synth = window.speechSynthesis
@@ -144,9 +144,9 @@ export class SpeechController {
     }
     const u = new SpeechSynthesisUtterance(text)
     this.utterance = u
-    u.lang = 'hi-IN'
+    u.lang = locale
     u.rate = 0.94
-    u.voice = hindiVoice()
+    if (locale === 'hi-IN') u.voice = hindiVoice()
     const done = (failed: boolean) => {
       if (this.utterance !== u) return
       clearTimeout(this.timer)

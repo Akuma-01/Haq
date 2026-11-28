@@ -25,6 +25,11 @@ import {
   type ContactPath,
   type ContactQuestion,
 } from '../flows/unpaidWages/priorContact'
+import {
+  employerDraft,
+  draftLanguages,
+  type DraftLanguage,
+} from '../flows/unpaidWages/employerDraft'
 import { SavePlan } from './SavePlan'
 import { gap } from '../core/export'
 import {
@@ -59,7 +64,8 @@ export function WorkerActions({
   requestConsent,
 }: Props) {
   const [choice, setChoice] = useState<WorkerChoice | 'coach' | null>(null)
-  const [draft, setDraft] = useState(() => workerWords(data, 'employer'))
+  const [language, setLanguage] = useState<DraftLanguage>('hi')
+  const [edits, setEdits] = useState<Partial<Record<DraftLanguage, string>>>({})
   const [notice, setNotice] = useState('')
   const [turns, setTurns] = useState<CoachTurn[]>([])
   const [question, setQuestion] = useState('')
@@ -71,6 +77,11 @@ export function WorkerActions({
   const [contactNote, setContactNote] = useState('')
   const tip = contactPath === 'skip' ? '' : contactTips[contactPath]
   const privatePath = contactPath === 'private'
+  const draft = privatePath
+    ? ''
+    : (edits[language] ?? employerDraft(data, contactPath, language))
+  const draftActive = choice === 'employer'
+  const speechLocale = draftActive && language === 'en' ? 'en-IN' : 'hi-IN'
   const last = turns.at(-1)
   const box = useRef<HTMLTextAreaElement>(null)
   const source = guidanceFor(data)
@@ -87,14 +98,19 @@ export function WorkerActions({
           : choicePrompt
   const words = contactStep
     ? contactQuestions[contactStep].prompt
-    : [tip, actionWords].filter(Boolean).join(' ')
+    : draftActive && language !== 'hi'
+      ? draft
+      : [tip, actionWords].filter(Boolean).join(' ')
   const currentWords = useRef(words)
   useEffect(() => {
     currentWords.current = words
   }, [words])
   useEffect(() => {
-    if (sound && !paused) speech.speak(currentWords.current)
+    if (sound && !paused && currentWords.current.trim())
+      speech.speak(currentWords.current, speechLocale)
   }, [
+    language,
+    speechLocale,
     contactStep,
     contactPath,
     choice,
@@ -103,6 +119,9 @@ export function WorkerActions({
     paused,
     speech,
   ])
+  function setDraft(value: string) {
+    setEdits((previous) => ({ ...previous, [language]: value }))
+  }
   function select(next: WorkerChoice | null) {
     speech.cancel()
     setNotice('')
@@ -147,17 +166,14 @@ export function WorkerActions({
     setContactPath(path)
     if (path === 'private') select('help')
     else if (path === 'skip') select(null)
-    else {
-      setDraft(workerWords(data, 'employer', followUpRequests[path]))
-      select('employer')
-    }
+    else select('employer')
   }
   function changeContact() {
     select(null)
     setContactPath('skip')
     setContactNote('')
     setContactText('')
-    setDraft(workerWords(data, 'employer'))
+    setEdits({})
     setContactStep('contact')
   }
   function followUp(input: string) {
@@ -201,8 +217,15 @@ export function WorkerActions({
         return
       }
       if (choice === 'employer') {
+        if (language === 'hi-Latn' && /\p{Script=Devanagari}/u.test(text)) {
+          const hint =
+            'ब्राउज़र ने जवाब देवनागरी में लिखा। रोमन हिंदी में संदेश बदलने के लिए लिखें।'
+          setNotice(hint)
+          if (sound) speech.speak(hint)
+          return
+        }
         setDraft(text)
-        if (sound) speech.speak(text)
+        if (sound) speech.speak(text, speechLocale)
         return
       }
       if (choice === 'coach' || asksForCoaching(text)) {
@@ -215,7 +238,7 @@ export function WorkerActions({
         setNotice('विकल्प साफ़ नहीं हुआ। ' + choicePrompt)
         if (sound) speech.speak(choicePrompt)
       }
-    })
+    }, speechLocale)
   }
   async function copy() {
     try {
@@ -371,11 +394,30 @@ export function WorkerActions({
               ? 'पिछली बातचीत के बाद का संदेश'
               : 'वेतन के लिए संदेश'}
           </h2>
+          <fieldset className="draft-languages">
+            <legend>संदेश की भाषा</legend>
+            {draftLanguages.map(({ tag, label }) => (
+              <label key={tag} lang={tag}>
+                <input
+                  type="radio"
+                  name="draft-language"
+                  checked={language === tag}
+                  onChange={() => {
+                    speech.cancel()
+                    setLanguage(tag)
+                    setNotice('')
+                  }}
+                />
+                {label}
+              </label>
+            ))}
+          </fieldset>
           <label htmlFor="wage-request">
             अपनी बात के हिसाब से बदलें। भेजना है या नहीं, आप तय करें।
           </label>
           <textarea
             id="wage-request"
+            lang={language}
             ref={box}
             rows={4}
             value={draft}
@@ -442,7 +484,7 @@ export function WorkerActions({
             <button
               className="link"
               disabled={!words.trim()}
-              onClick={() => speech.speak(words)}
+              onClick={() => speech.speak(words, speechLocale)}
             >
               <Volume2 />
               {choice === 'employer' ? 'संदेश सुनें' : 'फिर सुनें'}
@@ -493,6 +535,7 @@ export function WorkerActions({
           key={contactPath}
           data={data}
           draft={privatePath ? '' : draft}
+          language={language}
           allowEmployer={!privatePath}
           source={source}
           suggestions={[
