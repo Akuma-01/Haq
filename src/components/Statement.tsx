@@ -1,6 +1,6 @@
 import { AudioLines, FileText, Check, CheckCheck } from 'lucide-react'
 import { displayValue } from '../flows/unpaidWages/questions'
-import type { CaseData, FieldKey } from '../core/case'
+import { isShortPay, type CaseData, type FieldKey } from '../core/case'
 
 export function Statement({
   data,
@@ -9,11 +9,17 @@ export function Statement({
   data: CaseData
   sample?: boolean
 }) {
-  const items: [FieldKey, string, string][] = [
-    ['state', 'काम की जगह', 'दिल्ली'],
-    ['period', 'रुकी हुई अवधि', 'तीन महीने'],
-    ['amount', 'तय वेतन', '₹15,000 / महीना'],
-  ]
+  const items: [FieldKey, string, string][] = isShortPay(data.facts)
+    ? [
+        ['payPeriod', 'भुगतान की अवधि', ''],
+        ['expected', 'अपेक्षित रकम', ''],
+        ['received', 'मिली रकम', ''],
+      ]
+    : [
+        ['state', 'काम की जगह', 'दिल्ली'],
+        ['period', 'रुकी हुई अवधि', 'तीन महीने'],
+        ['amount', 'तय वेतन', '₹15,000 / महीना'],
+      ]
   return (
     <aside
       className="statement"

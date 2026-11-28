@@ -1,4 +1,5 @@
-import type { CaseData } from '../../core/case'
+import { recordsTip } from '../shortPay/outcome'
+import { isShortPay, type CaseData } from '../../core/case'
 
 export interface GuidanceEntry {
   id: string
@@ -79,7 +80,7 @@ export function guidanceFor(
 export function evidenceFor(caseData: CaseData): string[] {
   const records = caseData.facts.records
   const reported = records.status === 'reported' ? records.value?.trim() : ''
-  const checklist: string[] = []
+  const checklist: string[] = isShortPay(caseData.facts) ? [recordsTip] : []
   if (
     reported &&
     !/^(?:none|no records?|kuch (?:bhi )?nahi|कुछ (?:भी )?नहीं|कोई (?:रिकॉर्ड|कागज़) नहीं)/i.test(

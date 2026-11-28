@@ -25,7 +25,7 @@ import {
   complete,
   type Stage,
 } from './core/session'
-import { fieldKeys, type FieldKey, type Channel } from './core/case'
+import { caseFields, type FieldKey, type Channel } from './core/case'
 import { labels } from './flows/unpaidWages/questions'
 import { downloadSummary } from './core/export'
 import { WorkerActions } from './components/WorkerActions'
@@ -153,6 +153,7 @@ function App() {
     setDraft('')
     setDownloaded(false)
   }
+  const required = caseFields(s.facts).filter((key) => key !== 'total')
   const status = (
     <span className={'audio-status ' + audio} role="status">
       <i />
@@ -239,13 +240,13 @@ function App() {
                 वेतन सहायता
               </div>
               <h1>
-                अपनी रुकी हुई
+                तनख़्वाह नहीं मिली,
                 <br />
-                तनख़्वाह की बात कहें।
+                या कम मिली?
               </h1>
               <p className="lead">
-                हिंदी या हिंग्लिश में बताइए क्या हुआ। अपनी बात जाँचें, फिर वेतन
-                माँगने का संदेश तैयार करें या मदद का रास्ता देखें।
+                हिंदी या हिंग्लिश में अपनी बात कहें। तथ्य जाँचें और भुगतान या
+                वेतन का लिखित हिसाब माँगने के लिए संदेश तैयार करें।
               </p>
               <div className="start-actions">
                 <button className="primary" onClick={() => showModal('voice')}>
@@ -404,6 +405,21 @@ function App() {
                       {error}
                     </p>
                   )}
+                  {s.focus === 'issue' && (
+                    <div className="action-group">
+                      {['तनख़्वाह नहीं मिली', 'तनख़्वाह कम मिली'].map(
+                        (label) => (
+                          <button
+                            key={label}
+                            className="secondary"
+                            onClick={() => answer(label, 'control')}
+                          >
+                            {label}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  )}
                   {s.focus && (
                     <button
                       className="link skip"
@@ -473,12 +489,8 @@ function App() {
               {active && (
                 <p className="progress-note">
                   <FileText size={16} />
-                  {
-                    fieldKeys.filter(
-                      (k) => k !== 'total' && complete(s.facts[k]),
-                    ).length
-                  }{' '}
-                  / 9 बातें दर्ज
+                  {required.filter((k) => complete(s.facts[k])).length} /{' '}
+                  {required.length} बातें दर्ज
                 </p>
               )}
             </div>

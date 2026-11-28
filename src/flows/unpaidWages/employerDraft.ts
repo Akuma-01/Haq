@@ -1,4 +1,5 @@
-import type { CaseData } from '../../core/case'
+import { breakdownDraft } from '../shortPay/outcome'
+import { isShortPay, type CaseData } from '../../core/case'
 import { workerWords } from './actions'
 import { followUpRequests, type ContactPath } from './priorContact'
 import { displayValue } from './questions'
@@ -71,6 +72,7 @@ export function employerDraft(
   path: ContactPath,
   language: DraftLanguage,
 ) {
+  if (isShortPay(data.facts)) return breakdownDraft(data, language)
   if (language === 'hi')
     return workerWords(data, 'employer', followUpRequests[path])
   if (data.confirmedRevision !== data.revision)

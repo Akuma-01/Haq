@@ -19,7 +19,7 @@ const numberGroups = [
   'नौ nau nine',
   'दस das ten',
   'ग्यारह gyarah',
-  'बारह barah',
+  'बारह barah baarah twelve',
   'तेरह terah',
   'चौदह chaudah',
   'पंद्रह पन्द्रह pandrah pandra pandhra fifteen',
@@ -263,7 +263,7 @@ export function extract(input: string, focus?: FieldKey): Candidate[] {
     } else if (focus === 'amount' || focus === 'total')
       add(focus, input, input, true)
     else if (focus === 'issue') {
-      if (isYes(s) || unpaid.test(s)) add(focus, 'unpaid_wages', input)
+      if (unpaid.test(s)) add(focus, 'unpaid_wages', input)
     } else if (focus === 'payday')
       add(focus, input, input, /\d\s*[/.-]\s*\d/.test(s))
     else if (focus === 'period')

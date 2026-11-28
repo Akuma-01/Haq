@@ -1,4 +1,9 @@
-import type { CaseData } from './case'
+import {
+  breakdownAction,
+  shortPayGap,
+  comparison,
+} from '../flows/shortPay/outcome'
+import { isShortPay, type CaseData } from './case'
 import { rows } from './session'
 import { evidenceFor, guidanceFor } from '../flows/unpaidWages/guidance'
 export const gap =
@@ -17,12 +22,19 @@ export function summaryText(
   if (data.confirmedRevision !== data.revision)
     throw new Error('तथ्यों की पुष्टि ज़रूरी है।')
   const source = guidanceFor(data, now)
+  const short = isShortPay(data.facts)
+  const difference = short ? comparison(data).difference : null
   const facts = [
-    'हक़ · रुकी हुई तनख़्वाह का सारांश',
+    short
+      ? 'हक़ · उम्मीद से कम वेतन का सारांश'
+      : 'हक़ · रुकी हुई तनख़्वाह का सारांश',
     'कामगार द्वारा जाँचा गया विवरण',
     '',
     ...rows(data).map((row) => row.label + ': ' + row.value),
-    ...(data.facts.total.status === 'missing'
+    ...(difference
+      ? ['हाथ में मिलने वाली रकम से फ़र्क (गणना): ' + difference]
+      : []),
+    ...(!short && data.facts.total.status === 'missing'
       ? ['कुल बकाया रकम: नहीं बताई गई']
       : []),
     '',
@@ -30,7 +42,11 @@ export function summaryText(
   if (plan) {
     const additions: string[] = []
     if (plan.action === 'employer')
-      additions.push('मेरा अगला कदम: भुगतान की तारीख़ पूछना।')
+      additions.push(
+        'मेरा अगला कदम: ' +
+          (short ? breakdownAction : 'भुगतान की तारीख़ पूछना') +
+          '।',
+      )
     if (plan.action === 'help' && source)
       additions.push(
         'मेरा अगला कदम: ' + source.action,
@@ -60,7 +76,9 @@ export function summaryText(
           source.url,
           'स्रोत की जाँच: ' + source.reviewedOn,
         ]
-      : [gap]),
+      : short
+        ? ['आप इस अवधि के वेतन का लिखित हिसाब माँग सकते हैं।', shortPayGap]
+        : [gap]),
     '',
   ].join('\n')
 }

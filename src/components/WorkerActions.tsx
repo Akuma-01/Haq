@@ -10,7 +10,12 @@ import {
   Square,
   Volume2,
 } from 'lucide-react'
-import type { CaseData } from '../core/case'
+import {
+  breakdownAction,
+  shortPayGap,
+  comparison,
+} from '../flows/shortPay/outcome'
+import { isShortPay, type CaseData } from '../core/case'
 import {
   asksForCoaching,
   discussedSuggestions,
@@ -63,6 +68,13 @@ export function WorkerActions({
   paused,
   requestConsent,
 }: Props) {
+  const short = isShortPay(data.facts)
+  const difference = short ? comparison(data).difference : null
+  const employerLabel = short ? breakdownAction : 'मुझे अपनी तनख़्वाह माँगनी है'
+  const prompt = short
+    ? 'इस अवधि की पर्ची को मिली रकम से मिलाएँ। आप वेतन का लिखित हिसाब माँग सकते हैं या रिकॉर्ड के बारे में पूछ सकते हैं।'
+    : choicePrompt
+  const coverageGap = short ? shortPayGap : gap
   const [choice, setChoice] = useState<WorkerChoice | 'coach' | null>(null)
   const [language, setLanguage] = useState<DraftLanguage>('hi')
   const [edits, setEdits] = useState<Partial<Record<DraftLanguage, string>>>({})
@@ -70,7 +82,7 @@ export function WorkerActions({
   const [turns, setTurns] = useState<CoachTurn[]>([])
   const [question, setQuestion] = useState('')
   const [contactStep, setContactStep] = useState<ContactQuestion | null>(
-    'contact',
+    short ? null : 'contact',
   )
   const [contactPath, setContactPath] = useState<ContactPath>('skip')
   const [contactText, setContactText] = useState('')
@@ -92,10 +104,10 @@ export function WorkerActions({
       : choice === 'help'
         ? source
           ? source.action + ' आप ऐसे पूछ सकते हैं। ' + callWords
-          : gap
+          : coverageGap
         : choice === 'coach' && last
           ? last.reply
-          : choicePrompt
+          : prompt
   const words = contactStep
     ? contactQuestions[contactStep].prompt
     : draftActive && language !== 'hi'
@@ -235,8 +247,8 @@ export function WorkerActions({
       const next = spokenChoice(text)
       if (next) select(next)
       else {
-        setNotice('विकल्प साफ़ नहीं हुआ। ' + choicePrompt)
-        if (sound) speech.speak(choicePrompt)
+        setNotice('विकल्प साफ़ नहीं हुआ। ' + prompt)
+        if (sound) speech.speak(prompt)
       }
     }, speechLocale)
   }
@@ -252,6 +264,16 @@ export function WorkerActions({
   }
   return (
     <>
+      {short && !choice && (
+        <section className="outcome">
+          <h2>वेतन का हिसाब जाँचें</h2>
+          {difference && <p>हाथ में मिलने वाली रकम से फ़र्क · {difference}</p>}
+          <p>
+            इस अवधि की पर्ची और मिली रकम का हिसाब साथ देखकर सवाल तैयार करें।
+          </p>
+          {!source && <small>{coverageGap}</small>}
+        </section>
+      )}
       {contactStep && (
         <section className="outcome">
           <h2 aria-live="polite">{contactQuestions[contactStep].prompt}</h2>
@@ -304,7 +326,7 @@ export function WorkerActions({
         <div className="next-choices">
           <button className="secondary" onClick={() => select('employer')}>
             <MessageSquare />
-            मुझे अपनी तनख़्वाह माँगनी है
+            {employerLabel}
           </button>
           <button className="secondary" onClick={() => select('help')}>
             <Phone />
@@ -377,7 +399,7 @@ export function WorkerActions({
           {!last.topic && (
             <div className="action-group">
               <button className="link" onClick={() => select('employer')}>
-                वेतन के लिए संदेश तैयार करें
+                {short ? breakdownAction : 'वेतन के लिए संदेश तैयार करें'}
               </button>
               <button className="link" onClick={() => select('help')}>
                 बाहरी मदद देखें
@@ -392,7 +414,9 @@ export function WorkerActions({
             <MessageSquare />
             {followUpRequests[contactPath]
               ? 'पिछली बातचीत के बाद का संदेश'
-              : 'वेतन के लिए संदेश'}
+              : short
+                ? 'वेतन का हिसाब माँगें'
+                : 'वेतन के लिए संदेश'}
           </h2>
           <fieldset className="draft-languages">
             <legend>संदेश की भाषा</legend>
@@ -456,10 +480,10 @@ export function WorkerActions({
             </>
           ) : (
             <>
-              <p>{gap}</p>
+              <p>{coverageGap}</p>
               {!privatePath && (
                 <button className="link" onClick={() => select('employer')}>
-                  वेतन के लिए संदेश तैयार करें
+                  {short ? breakdownAction : 'वेतन के लिए संदेश तैयार करें'}
                 </button>
               )}
             </>
@@ -504,7 +528,7 @@ export function WorkerActions({
             </button>
           </>
         )}
-        {!contactStep && (
+        {!short && !contactStep && (
           <button className="link" onClick={changeContact}>
             पिछली बातचीत का जवाब बदलें
           </button>

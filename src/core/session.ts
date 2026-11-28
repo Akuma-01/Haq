@@ -1,6 +1,8 @@
 import {
   emptyCase,
-  fieldKeys,
+  caseFields,
+  isShortPay,
+  missing,
   type CaseData,
   type Channel,
   type FieldKey,
@@ -12,6 +14,7 @@ import {
   isYes,
   type Candidate,
 } from '../flows/unpaidWages/extract'
+import { describesShortPay, shortPayAnswers } from '../flows/shortPay/intake'
 import { labels, questions, displayValue } from '../flows/unpaidWages/questions'
 
 export type Stage = 'start' | 'intake' | 'review' | 'guidance'
@@ -42,9 +45,10 @@ export type Action =
 export const complete = (fact: Fact) =>
   fact.status === 'reported' || fact.status === 'unknown'
 export function nextQuestion(facts: CaseData['facts']) {
+  const keys = caseFields(facts)
   return (
-    fieldKeys.find((k) => facts[k].status === 'ambiguous') ??
-    fieldKeys.find((k) => k !== 'total' && !complete(facts[k])) ??
+    keys.find((k) => facts[k].status === 'ambiguous') ??
+    keys.find((k) => k !== 'total' && !complete(facts[k])) ??
     null
   )
 }
@@ -53,8 +57,7 @@ export function question(s: Session) {
   if (s.hint) return s.hint
   if (s.facts[s.focus].status === 'ambiguous') {
     const clarifiers: Partial<Record<FieldKey, string>> = {
-      issue:
-        'क्या किसी अवधि की पूरी तनख़्वाह अभी भी बाकी है? हाँ कहें, या अपनी बात स्पष्ट करें।',
+      issue: questions.issue,
       amount: 'तय वेतन की पूरी रकम रुपये में बताइए।',
       total: 'कुल बकाया रकम रुपये में कितनी है?',
       state: 'आपके काम की जगह किस एक राज्य में है?',
@@ -112,10 +115,16 @@ export function sessionReducer(s: Session, action: Action): Session {
       if (s.stage === 'review' && !s.focus && isYes(input))
         return sessionReducer(base, { type: 'confirm', revision: s.revision })
       const skip = isSkip(input)
+      const checkingIssue = s.focus === 'issue'
+      const short = checkingIssue
+        ? describesShortPay(input)
+        : isShortPay(s.facts)
       const candidates =
         skip && s.focus
           ? [{ key: s.focus, value: '', snippet: input }]
-          : extract(input, s.focus ?? undefined)
+          : short
+            ? shortPayAnswers(input, s.focus ?? undefined)
+            : extract(input, s.focus ?? undefined)
       let accepted: Candidate[] = candidates
       // A row edit is scoped to that row. In free review accept only one unambiguous target.
       if (s.editing && s.focus)
@@ -124,10 +133,10 @@ export function sessionReducer(s: Session, action: Action): Session {
         accepted = []
       if (!accepted.length) {
         const hint = !s.focus
-          ? 'कौन सी बात बदलनी है? जैसे कहें “दो नहीं, तीन महीने”, या नीचे बदलें चुनें।'
-          : s.focus === 'issue'
-            ? 'क्या आपकी तनख़्वाह अभी भी बाकी है? हाँ कहें या अपनी बात फिर बताइए।'
-            : questions[s.focus]
+          ? short
+            ? 'कौन सी रकम बदलनी है? जैसे कहें “मुझे तेरह हज़ार मिले”, या पंक्ति में बदलें चुनें।'
+            : 'कौन सी बात बदलनी है? जैसे कहें “दो नहीं, तीन महीने”, या नीचे बदलें चुनें।'
+          : questions[s.focus]
         return { ...base, hint }
       }
       const facts = { ...s.facts }
@@ -148,6 +157,18 @@ export function sessionReducer(s: Session, action: Action): Session {
               : 'reported',
           support: { snippet: c.snippet, channel: action.channel, turn },
         }
+      }
+      if (isShortPay(facts) !== isShortPay(s.facts)) {
+        const active = caseFields(facts)
+        for (const key of caseFields(s.facts))
+          if (!active.includes(key)) facts[key] = missing()
+      }
+      if (
+        isShortPay(facts) &&
+        facts.payPeriod !== s.facts.payPeriod &&
+        complete(s.facts.comparable)
+      ) {
+        facts.comparable = missing()
       }
       const cityStates: Record<string, string> = {
         'नई दिल्ली': 'दिल्ली',
@@ -186,7 +207,7 @@ export function sessionReducer(s: Session, action: Action): Session {
   }
 }
 export function rows(s: CaseData) {
-  return fieldKeys
+  return caseFields(s.facts)
     .filter((k) => k !== 'total' || s.facts.total.status !== 'missing')
     .map((key) => ({
       key,

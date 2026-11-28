@@ -1,4 +1,5 @@
-import type { CaseData } from '../../core/case'
+import { recordsTip, shortPayGap } from '../shortPay/outcome'
+import { isShortPay, type CaseData } from '../../core/case'
 
 const topics = {
   messages: {
@@ -55,7 +56,13 @@ export type CoachTurn = {
   topic: Topic | null
   visited: Topic[]
 }
-function nextStep(hasSource: boolean) {
+function nextStep(hasSource: boolean, short: boolean) {
+  if (short)
+    return (
+      recordsTip +
+      ' आप इस अवधि के वेतन का लिखित हिसाब माँग सकते हैं। ' +
+      (hasSource ? 'बाहरी मदद का विकल्प भी उपलब्ध है।' : shortPayGap)
+    )
   return (
     'अब अपना जाँचा हुआ सारांश और मिली हुई कॉपियाँ साथ रखें। ' +
     (hasSource
@@ -94,12 +101,14 @@ export function coachReply(
   const visited = previous?.visited ?? []
   const records = data.facts.records
   const reported = records.status === 'reported' ? (records.value ?? '') : ''
+  const short = isShortPay(data.facts)
   const preferred = topicKeys.filter((key) =>
     topics[key].matches.test(reported),
   )
   const order = [
     ...new Set<Topic>([
       ...preferred,
+      ...(short ? (['pay', 'payment'] as const) : []),
       'messages',
       'attendance',
       'agreement',
@@ -116,12 +125,14 @@ export function coachReply(
     result(prefix + topics[key].prompt, key, [...new Set([...visited, key])])
   const next = (prefix = '', skip?: Topic) => {
     const key = order.find((k) => k !== skip && !visited.includes(k))
-    return key ? ask(key, prefix) : result(prefix + nextStep(hasSource), null)
+    return key
+      ? ask(key, prefix)
+      : result(prefix + nextStep(hasSource, short), null)
   }
   if (noResponse.test(text))
     return result(
       'यदि आपने भुगतान के बारे में लिखा था, तो उस संदेश की तारीख़ और कॉपी रखें। ' +
-        nextStep(hasSource),
+        nextStep(hasSource, short),
       null,
     )
   if (
@@ -134,7 +145,7 @@ export function coachReply(
   )
     return ask('notes')
   if (nextQuestion.test(text) && !namedTopic(text))
-    return result(nextStep(hasSource), null)
+    return result(nextStep(hasSource, short), null)
   const named = namedTopic(text)
   if (named && negative.test(text)) {
     const rest = next('ठीक है। ', named)

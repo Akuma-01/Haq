@@ -1,4 +1,4 @@
-export const fieldKeys = [
+const unpaidFields = [
   'issue',
   'state',
   'city',
@@ -10,6 +10,25 @@ export const fieldKeys = [
   'records',
   'total',
 ] as const
+const shortPayFields = [
+  'issue',
+  'expected',
+  'basis',
+  'received',
+  'payPeriod',
+  'comparable',
+  'reason',
+  'state',
+  'city',
+  'arrangement',
+  'records',
+] as const
+export const fieldKeys = [...new Set([...unpaidFields, ...shortPayFields])]
+export const isShortPay = (facts: CaseData['facts']) =>
+  facts.issue.status === 'reported' && facts.issue.value === 'short_pay'
+export const caseFields = (facts: CaseData['facts']): readonly FieldKey[] =>
+  isShortPay(facts) ? shortPayFields : unpaidFields
+
 export type FieldKey = (typeof fieldKeys)[number]
 export type Channel = 'voice' | 'text' | 'control'
 export type Fact = {

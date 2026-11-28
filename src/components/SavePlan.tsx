@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { Download } from 'lucide-react'
-import type { CaseData } from '../core/case'
+import { breakdownAction } from '../flows/shortPay/outcome'
+import { isShortPay, type CaseData } from '../core/case'
 import { downloadSummary, type SavedPlan } from '../core/export'
 import type { GuidanceEntry } from '../flows/unpaidWages/guidance'
 
@@ -43,7 +44,9 @@ export function SavePlan({
                 checked={currentAction === 'employer'}
                 onChange={() => setAction('employer')}
               />
-              भुगतान की तारीख़ पूछना
+              {isShortPay(data.facts)
+                ? breakdownAction
+                : 'भुगतान की तारीख़ पूछना'}
             </label>
           )}
           {source && (
@@ -95,7 +98,9 @@ export function SavePlan({
       {draft.trim() && (
         <fieldset>
           <legend>वेतन के लिए संदेश</legend>
-          <p className="plan-message" lang={language}>{draft}</p>
+          <p className="plan-message" lang={language}>
+            {draft}
+          </p>
           <label>
             <input
               type="checkbox"

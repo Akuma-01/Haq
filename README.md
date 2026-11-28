@@ -1,6 +1,6 @@
 # Haq · हक़
 
-**Haq: Voice-First Wage Grievance Assistant** is a solo Scaler × Wispr Flow HackOS Round 2 prototype for the livelihoods and small business theme. A worker describes unpaid wages in Hindi or Hinglish, checks the recorded facts, corrects them by voice or text, and chooses a next step. They can prepare a payment request, get ready to call a reviewed helpline, or keep their checked account.
+**Haq: Voice-First Wage Grievance Assistant** is a solo Scaler × Wispr Flow HackOS Round 2 prototype for the livelihoods and small business theme. A worker describes missing or lower-than-expected pay in Hindi or Hinglish, checks the recorded facts, corrects them by voice or text, and chooses a next step. They can request payment or a written breakdown, get ready to call a reviewed helpline, or keep their checked account.
 
 ## Start with Docker
 
@@ -31,14 +31,16 @@ npm run preview
 
 The production build is static in `dist/`. Serve from localhost or HTTPS for microphone access. Installing dependencies needs registry access on a fresh machine. The loaded app can continue by typing if its speech service loses connectivity.
 
-## Try the two fictional cases
+## Try the fictional cases
 
 1. **Delhi shop employee.** Select **बोलकर शुरू करें**, review the mic notice and tap **बोलें** after the question. Say “Meri company ne do mahine se salary nahi di.” Supply Delhi and New Delhi, direct employment at a clothing shop, ₹15,000 a month, payday on the seventh, an attendance photo and WhatsApp messages. In Review, say **“Do nahi, teen mahine.”** Listen to the revised facts, then say **“Haan, sab sahi hai.”** Open the downloaded text file and check the period and monthly pay. Haq includes the Delhi enquiry contact while its source review is current.
 2. **Bengaluru startup employee.** Select **लिखकर शुरू करें**. Enter “Main Bengaluru, Karnataka mein ek private startup ki salaried employee hoon. Ek mahine ki salary nahi mili. Meri salary bayalees hazaar rupaye mahina hai.” Answer “pata nahi” for payday and “offer letter aur payslip” for records. Confirm the facts and download the summary. The outcome explains Haq’s coverage gap for this workplace.
 
-After confirmation, say “मुझे अपनी तनख़्वाह माँगनी है” or choose the matching button. Haq reads the payment request in voice mode. Choose हिन्दी, Roman Hindi or English for the employer message. Local templates use the confirmed facts and the worker’s answer about prior contact. Each language keeps its own edits in the tab. Free-form durations or pay units keep the worker’s original wording in quotes in the English and Roman Hindi templates. Edit the draft, dictate a complete replacement or copy the visible text. If Roman Hindi dictation comes back in Devanagari, Haq keeps the existing draft and offers typing. Sending it is the worker’s decision. “मुझे बाहर से मदद चाहिए” opens call preparation with a dial link for supported cases. The summary remains downloadable from either path. Editing case facts returns to review and generates a fresh request after confirmation.
+3. **Shop worker who received less than usual.** Say “Is mahine baarah hazaar aaye. Aam taur par pandrah hazaar milte hain.” Explain whether ₹15,000 is usual take-home or agreed pay, whether the amounts cover comparable days and hours, and any reason the worker was given. Answer the workplace and records questions, or say “pata nahi”. In Review try “Mujhe 13000 mile”. With comparable take-home pay, the confirmed difference becomes ₹2,000. Choose **वेतन का लिखित हिसाब माँगना** for an editable request in any of the three draft languages. Gross pay, an unknown basis or different periods still yield a breakdown request. The short-pay case has no reviewed referral yet.
 
-After confirmation, Haq asks if the worker has already raised the issue. They can speak, type, tap an answer or skip. A first request opens an editable draft. A prior conversation can lead to a follow-up asking for a payment date. If a promised date is mentioned, Haq asks whether it has passed. Someone who prefers to avoid employer contact can keep records privately and see a reviewed contact where available. These optional answers stay in the tab, outside the confirmed facts.
+For the unpaid-wage case, say “मुझे अपनी तनख़्वाह माँगनी है” or choose the matching button. Haq reads the payment request in voice mode. Choose हिन्दी, Roman Hindi or English for the employer message. Local templates use the confirmed facts and the worker’s answer about prior contact. Each language keeps its own edits in the tab. Free-form durations or pay units keep the worker’s original wording in quotes in the English and Roman Hindi templates. Edit the draft, dictate a complete replacement or copy the visible text. If Roman Hindi dictation comes back in Devanagari, Haq keeps the existing draft and offers typing. Sending it is the worker’s decision. “मुझे बाहर से मदद चाहिए” opens call preparation with a dial link for supported cases. The summary remains downloadable from either path. Editing case facts returns to review and generates a fresh request after confirmation.
+
+After confirmation in the unpaid-wage case, Haq asks if the worker has already raised the issue. They can speak, type, tap an answer or skip. A first request opens an editable draft. A prior conversation can lead to a follow-up asking for a payment date. If a promised date is mentioned, Haq asks whether it has passed. Someone who prefers to avoid employer contact can keep records privately and see a reviewed contact where available. These optional answers stay in the tab, outside the confirmed facts.
 
 Ask **“कौन सा रिकॉर्ड देखूँ?”** to continue the conversation by voice or text. Haq can help a worker preserve a pay message, match attendance to dates, check a payslip or start a dated note when records are missing. Answer yes or no, ask about a different record, or say **“अब क्या करूँ?”** to return to practical next steps. These follow-ups use local rules and leave the confirmed account intact.
 
@@ -70,11 +72,12 @@ The reviewed entry is limited to an unpaid-wage enquiry for a directly employed 
 | --- | --- |
 | `src/App.tsx`, `src/components/` | Four views, consent, accessible controls, speech orchestration and local download. |
 | `src/core/case.ts`, `session.ts`, `export.ts` | In-memory facts with support, turn state, revision-specific confirmation, shared review rows and UTF-8 export. |
+| `src/flows/shortPay/` | Short-pay intake, comparison of explicitly comparable take-home amounts, evidence prompts and written breakdown requests. |
 | `src/flows/unpaidWages/` | Ordered questions, bounded Hindi/Hinglish extraction, official guidance predicates and evidence suggestions. |
 | `src/speech/controller.ts` | Recognition and synthesis lifecycle, cancellation, timeout and microphone/playback exclusion. |
 | `tests/` | Fictional case fixtures, regressions for rate versus duration, corrections, skipped fields, stale sources, export and fake speech events. |
 
-The parser supports a bounded set of expressions. Review worker-entered wording for dates and places. More wage scenarios need their own question sets and reviewed sources. Keep speech, confirmation and export shared when adding a deductions flow.
+The parser supports a bounded set of expressions. Review worker-entered wording for dates and places. More wage scenarios need their own question sets and reviewed sources. Both wage scenarios share speech, confirmation and export.
 
 ## Submission materials
 
