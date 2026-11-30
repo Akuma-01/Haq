@@ -46,6 +46,8 @@ Ask **“कौन सा रिकॉर्ड देखूँ?”** to continu
 
 Open **मेरा अगला कदम सहेजें** to add a personal plan to the text file. Choose the action and any record-keeping tips from your follow-up conversation. Check the exact message you want included. Editing the message requires selecting the new wording again. The regular summary download is available separately.
 
+In Review, expand a fact to see the words behind it. A correction shows its previous and revised values. Haq reads the change aloud in voice mode and offers **सभी तथ्य सुनें** for a full replay. For comparable short pay, **हिसाब देखें** shows the usual take-home amount, the amount received and the subtraction.
+
 A short answer like “pandrah” needs a full amount. Workers can mark any required field unknown. Only a worker-stated total is included as a claim. Reopening Review or editing facts requires confirmation again.
 
 ![Haq’s fictional Delhi fact review after the worker corrected the unpaid period to three months](submission/images/review-facts.png)

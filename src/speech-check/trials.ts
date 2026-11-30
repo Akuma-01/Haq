@@ -1,7 +1,7 @@
 import {
   initialSession,
   question,
-  readback,
+  reviewPrompt,
   sessionReducer,
 } from '../core/session'
 
@@ -21,7 +21,7 @@ let example = sessionReducer(initialSession(), { type: 'start' })
 export const trials = lines.map((line) => {
   const prompt =
     example.stage === 'review' && !example.focus
-      ? readback(example)
+      ? reviewPrompt(example)
       : question(example)
   example = sessionReducer(example, {
     type: 'answer',
@@ -30,7 +30,7 @@ export const trials = lines.map((line) => {
   })
   return { prompt, line }
 })
-export const correctedReadback = readback(example)
+export const correctedReadback = trials[trials.length - 1].prompt
 
 export type Score = 0 | 1 | 2 // missed, first try, retry
 const criticalTurns = [0, 3, 4, 6, 7]

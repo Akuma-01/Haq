@@ -25,7 +25,8 @@ export type Session = CaseData & {
   turn: number
   last: string
   hint: string
-  changed: FieldKey | null
+  changed: { key: FieldKey; before: string } | null
+  reviewBefore: CaseData['facts'] | null
 }
 export const initialSession = (): Session => ({
   ...emptyCase(),
@@ -36,6 +37,7 @@ export const initialSession = (): Session => ({
   last: '',
   hint: '',
   changed: null,
+  reviewBefore: null,
 })
 export type Action =
   | { type: 'start' | 'reset' | 'reopen' }
@@ -82,6 +84,7 @@ export function sessionReducer(s: Session, action: Action): Session {
         confirmedRevision: null,
         hint: '',
         changed: null,
+        reviewBefore: null,
       }
     case 'edit':
       return {
@@ -89,6 +92,8 @@ export function sessionReducer(s: Session, action: Action): Session {
         stage: 'review',
         focus: action.key,
         editing: true,
+        changed: null,
+        reviewBefore: s.facts,
         confirmedRevision: null,
         hint: '',
       }
@@ -104,6 +109,8 @@ export function sessionReducer(s: Session, action: Action): Session {
         ...s,
         stage: 'guidance',
         confirmedRevision: s.revision,
+        changed: null,
+        reviewBefore: null,
         hint: '',
       }
     }
@@ -111,7 +118,7 @@ export function sessionReducer(s: Session, action: Action): Session {
       const input = action.text.trim()
       if (!input || s.stage === 'start' || s.stage === 'guidance') return s
       const turn = s.turn + 1
-      const base = { ...s, last: input, turn, hint: '' }
+      const base = { ...s, last: input, turn, hint: '', changed: null }
       if (s.stage === 'review' && !s.focus && isYes(input))
         return sessionReducer(base, { type: 'confirm', revision: s.revision })
       const skip = isSkip(input)
@@ -193,6 +200,20 @@ export function sessionReducer(s: Session, action: Action): Session {
         facts.city = { ...facts.city, status: 'ambiguous' }
       }
       const focus = nextQuestion(facts)
+      // Keep the baseline through clarifications so a rejected guess never becomes the old value.
+      const before = s.stage === 'review' ? (s.reviewBefore ?? s.facts) : null
+      let changed: Session['changed'] = null
+      if (before && !focus && isShortPay(before) === isShortPay(facts)) {
+        const differences = caseFields(facts).filter(
+          (key) =>
+            before[key].value !== facts[key].value ||
+            before[key].status !== facts[key].status,
+        )
+        if (differences.length === 1 && complete(before[differences[0]])) {
+          const key = differences[0]
+          changed = { key, before: displayValue(key, before[key]) }
+        }
+      }
       return {
         ...base,
         facts,
@@ -201,7 +222,8 @@ export function sessionReducer(s: Session, action: Action): Session {
         focus,
         stage: focus && s.stage !== 'review' ? 'intake' : 'review',
         editing: s.stage === 'review' && !!focus,
-        changed: s.stage === 'review' ? accepted[0].key : null,
+        changed,
+        reviewBefore: focus ? before : null,
       }
     }
   }
@@ -213,6 +235,7 @@ export function rows(s: CaseData) {
       key,
       label: labels[key],
       value: displayValue(key, s.facts[key]),
+      support: s.facts[key].support,
     }))
 }
 export function readback(s: CaseData) {
@@ -224,4 +247,31 @@ export function readback(s: CaseData) {
       )
       .join(' ') + ' क्या सब सही है?'
   )
+}
+
+export function rateForPeriodCorrection(s: Session) {
+  const { amount, unit } = s.facts
+  if (
+    s.changed?.key !== 'period' ||
+    amount.status !== 'reported' ||
+    unit.status !== 'reported'
+  )
+    return ''
+  return displayValue('amount', amount) + ' ' + displayValue('unit', unit)
+}
+
+export function reviewPrompt(s: Session) {
+  if (s.hint) return s.hint
+  if (!s.changed) return readback(s)
+  const key = s.changed.key
+  const value = displayValue(key, s.facts[key])
+  const rate = rateForPeriodCorrection(s)
+  return (
+    labels[key] +
+    ' अब ' +
+    value +
+    '। ' +
+    (rate ? 'तय वेतन ' + rate + '। ' : '') +
+    'क्या अब सब सही है?'
+  ).replace(/₹([\d,.]+)/g, '$1 रुपये')
 }

@@ -2,6 +2,9 @@ import { workerWords, spokenChoice } from '../src/flows/unpaidWages/actions'
 import { expect, test, describe } from 'vitest'
 import {
   initialSession,
+  reviewPrompt,
+  readback,
+  rows,
   sessionReducer,
   type Session,
 } from '../src/core/session'
@@ -198,4 +201,48 @@ test('exports only opted-in additions and keeps suggested records separate from 
   ).toThrow()
   expect(() => summaryText(confirmed, today, { suggestions: [] })).toThrow()
   expect(spokenChoice('पहले मैं भुगतान की तारीख़ पूछूँगा')).toBe('employer')
+})
+
+test('review explains only the latest actual correction and retains the exact supporting words', () => {
+  const original = atReview()
+  const correction = answer(original, 'Do nahi, teen mahine.')
+  expect(correction.changed).toEqual({ key: 'period', before: '2 महीने' })
+  expect(
+    rows(correction).find((r) => r.key === 'period')?.support,
+  ).toMatchObject({ snippet: 'Do nahi, teen mahine', channel: 'voice' })
+  expect(reviewPrompt(correction)).toContain('3 महीने')
+  expect(reviewPrompt(correction)).toContain('15,000 रुपये प्रति महीना')
+  expect(reviewPrompt(correction)).not.toContain('काम का राज्य')
+  expect(readback(correction)).toContain('काम का राज्य')
+  expect(answer(correction, '3 महीने').changed).toBeNull()
+  expect(answer(correction, 'hmm').changed).toBeNull()
+  const again = answer(correction, 'चार महीने')
+  expect(again.changed?.before).toBe('3 महीने')
+  const confirmed = answer(again, 'haan')
+  expect(confirmed.changed).toBeNull()
+  expect(summaryText(confirmed, today)).not.toContain('Do nahi')
+  expect(sessionReducer(correction, { type: 'reset' })).toEqual(
+    initialSession(),
+  )
+})
+test('clarifying an edit compares with the original reviewed amount and does not invent speech for a skip', () => {
+  const editing = sessionReducer(atReview(), { type: 'edit', key: 'amount' })
+  const unclear = answer(editing, '15000 या 16000')
+  expect(unclear.focus).toBe('amount')
+  expect(unclear.changed).toBeNull()
+  const fixed = sessionReducer(unclear, {
+    type: 'answer',
+    text: '16000 रुपये',
+    channel: 'text',
+  })
+  expect(fixed.changed).toEqual({ key: 'amount', before: '₹15,000' })
+  expect(fixed.facts.amount.support?.channel).toBe('text')
+  const skipped = sessionReducer(editing, {
+    type: 'answer',
+    text: 'पता नहीं',
+    channel: 'control',
+  })
+  expect(skipped.facts.amount.support?.channel).toBe('control')
+  expect(skipped.changed?.before).toBe('₹15,000')
+  expect(reviewPrompt(skipped)).not.toContain('15,000')
 })

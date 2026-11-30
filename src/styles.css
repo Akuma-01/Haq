@@ -682,6 +682,9 @@ dialog p + .primary {
     font-size: 0.78rem;
   }
 }
+@media (max-width: 360px) {
+  .steps li:not(:last-child)::after { content: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -719,3 +722,33 @@ dialog p + .primary {
 }
 .draft-languages input { accent-color: var(--green); }
 .draft-languages input:focus-visible { outline: 3px solid #986b2e; outline-offset: 3px; }
+
+.correction, .pay-difference {
+  margin-block: 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--green);
+  border-radius: .5rem;
+  background: #f4f6ee;
+  overflow-wrap: anywhere;
+}
+.correction h2 { font-size: 1.1rem; margin: 0; }
+.correction p, .pay-difference p { margin: .4rem 0 0; }
+.correction-values { display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; }
+.correction-values strong { color: var(--green); font-size: 1.2rem; }
+.fact-source summary, .pay-difference summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: .55rem;
+}
+.fact-source summary, .pay-difference summary span {
+  color: var(--green);
+  font-size: .95rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.fact-source p { margin: 0 0 .4rem; font-size: 1rem; }
+.pay-difference summary span { display: inline-block; }
+.pay-difference dl { margin: .4rem 0; }
+.pay-difference dl div { display: flex; flex-wrap: wrap; gap: .2rem .7rem; }
+.pay-difference dd { margin: 0; font-variant-numeric: tabular-nums; }

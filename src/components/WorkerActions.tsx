@@ -11,11 +11,7 @@ import {
   Square,
   Volume2,
 } from 'lucide-react'
-import {
-  breakdownAction,
-  shortPayGap,
-  comparison,
-} from '../flows/shortPay/outcome'
+import { breakdownAction, shortPayGap } from '../flows/shortPay/outcome'
 import { isShortPay, type CaseData } from '../core/case'
 import {
   asksForCoaching,
@@ -45,6 +41,7 @@ import {
   type ScopeReply,
   type TimingContext,
 } from '../flows/unpaidWages/rights'
+import { PayDifference } from './PayDifference'
 import { SavePlan } from './SavePlan'
 import { gap } from '../core/export'
 import {
@@ -79,7 +76,6 @@ export function WorkerActions({
   requestConsent,
 }: Props) {
   const short = isShortPay(data.facts)
-  const difference = short ? comparison(data).difference : null
   const employerLabel = short ? breakdownAction : 'मुझे अपनी तनख़्वाह माँगनी है'
   const prompt = short
     ? 'इस अवधि की पर्ची को मिली रकम से मिलाएँ। आप वेतन का लिखित हिसाब माँग सकते हैं या रिकॉर्ड के बारे में पूछ सकते हैं।'
@@ -390,7 +386,6 @@ export function WorkerActions({
       {!rightsOpen && short && !choice && (
         <section className="outcome">
           <h2>वेतन का हिसाब जाँचें</h2>
-          {difference && <p>हाथ में मिलने वाली रकम से फ़र्क · {difference}</p>}
           <p>
             इस अवधि की पर्ची और मिली रकम का हिसाब साथ देखकर सवाल तैयार करें।
           </p>
@@ -613,6 +608,7 @@ export function WorkerActions({
           )}
         </section>
       )}
+      <PayDifference data={data} />
       <div className="action-group">
         {audio === 'idle' ? (
           <>

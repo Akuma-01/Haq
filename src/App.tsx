@@ -15,18 +15,20 @@ import {
   Download,
   X,
 } from 'lucide-react'
+import { ReviewFacts } from './components/ReviewFacts'
 import { Statement } from './components/Statement'
 import {
   initialSession,
   sessionReducer,
   question,
   readback,
-  rows,
+  reviewPrompt,
+  rateForPeriodCorrection,
   complete,
   type Stage,
 } from './core/session'
 import { caseFields, type FieldKey, type Channel } from './core/case'
-import { labels } from './flows/unpaidWages/questions'
+import { labels, displayValue } from './flows/unpaidWages/questions'
 import { downloadSummary } from './core/export'
 import { WorkerActions } from './components/WorkerActions'
 import {
@@ -34,6 +36,12 @@ import {
   audioLabels,
   type AudioState,
 } from './speech/controller'
+
+const sourceLabels = {
+  voice: 'आपने कहा',
+  text: 'आपने लिखा',
+  control: 'आपने चुना',
+}
 
 const steps: { stage: Stage; label: string }[] = [
   { stage: 'start', label: 'शुरुआत' },
@@ -75,7 +83,10 @@ function App() {
   const review = s.stage === 'review' && !s.focus
   const active = s.stage === 'intake' || s.stage === 'review'
   const current = steps.findIndex((step) => step.stage === s.stage)
-  const spoken = review ? s.hint || readback(s) : question(s)
+  const spoken = review ? reviewPrompt(s) : question(s)
+  const change = review ? s.changed : null
+  const rate = rateForPeriodCorrection(s)
+  const changedSupport = change && s.facts[change.key].support
   useEffect(() => {
     // Refresh the browser's voice inventory, including voices loaded asynchronously.
     const synth = window.speechSynthesis
@@ -284,40 +295,42 @@ function App() {
                   जैसे किसी भरोसेमंद इंसान को बताते, वैसे ही बताइए।
                 </p>
               )}
-              {s.last && active && (
+              {s.last && active && !change && (
                 <div className="heard">
-                  <span>आपने कहा</span>
+                  <span>आपका पिछला जवाब</span>
                   <p lang="hi">“{s.last}”</p>
                 </div>
               )}
               {review && (
                 <>
+                  {change && (
+                    <section className="correction" role="status">
+                      <h2>{labels[change.key]}</h2>
+                      <p className="correction-values">
+                        <span>
+                          पहले <del>{change.before}</del>
+                        </span>
+                        <span>
+                          अब{' '}
+                          <strong>
+                            {displayValue(change.key, s.facts[change.key])}
+                          </strong>
+                        </span>
+                      </p>
+                      {changedSupport && (
+                        <p>
+                          {sourceLabels[changedSupport.channel]} · “
+                          {changedSupport.snippet}”
+                        </p>
+                      )}
+                      {rate && <p>तय वेतन · {rate}</p>}
+                    </section>
+                  )}
                   <p className="intro">
                     {s.hint ||
                       'कुछ बदलना है तो बोलें या उस पंक्ति पर बदलें चुनें। सब सही है तो कहें “हाँ, सब सही है।”'}
                   </p>
-                  <dl className="facts">
-                    {rows(s).map((row) => (
-                      <div
-                        key={row.key}
-                        className={s.changed === row.key ? 'updated' : ''}
-                      >
-                        <dt>{row.label}</dt>
-                        <dd>
-                          {row.value}
-                          {s.changed === row.key && <small>बदला गया</small>}
-                        </dd>
-                        <button
-                          className="edit"
-                          onClick={() => edit(row.key)}
-                          aria-label={row.label + ' बदलें'}
-                        >
-                          <Pencil size={15} />
-                          <span>बदलें</span>
-                        </button>
-                      </div>
-                    ))}
-                  </dl>
+                  {!change && <ReviewFacts session={s} onEdit={edit} />}
                 </>
               )}
               {active && (
@@ -325,6 +338,14 @@ function App() {
                   <div className="mode-line">
                     {status}
                     {playback}
+                    {change && audio === 'idle' && (
+                      <button
+                        className="link"
+                        onClick={() => speech.speak(readback(s))}
+                      >
+                        <Volume2 /> सभी तथ्य सुनें
+                      </button>
+                    )}
                   </div>
                   {partial && <p className="interim">{partial}</p>}
                   {mode === 'voice' ? (
@@ -443,6 +464,7 @@ function App() {
                   )}
                 </div>
               )}
+              {change && <ReviewFacts session={s} onEdit={edit} />}
               {s.stage === 'guidance' && (
                 <>
                   <WorkerActions
